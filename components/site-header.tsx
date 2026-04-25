@@ -14,12 +14,6 @@ export function SiteHeader() {
           <Suspense fallback={<div className="w-16 h-7 rounded-md bg-neutral-100 animate-pulse" />}>
             <AuthNav />
           </Suspense>
-          <Link
-            href="/submit"
-            className="flex items-center gap-1.5 px-3.5 py-1.5 text-sm font-semibold bg-neutral-900 text-white rounded-lg hover:bg-neutral-700 transition-colors"
-          >
-            Submit salary <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
         </nav>
       </div>
     </header>

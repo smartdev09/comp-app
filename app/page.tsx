@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, Lock } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -13,7 +14,6 @@ const PAGE_SIZE = 20;
 type WorkType = "remote" | "hybrid" | "on_site";
 type SubmissionType = "current_salary" | "new_offer" | "salary_increase";
 type Level = "junior" | "mid" | "senior" | "staff" | "principal";
-type Currency = "PKR" | "USD" | "EUR";
 
 const LEVEL_LABEL: Record<Level, string> = {
   junior: "Junior", mid: "Mid", senior: "Senior", staff: "Staff", principal: "Principal",
@@ -38,12 +38,18 @@ function formatSalary(amount: number): string {
   return amount.toLocaleString("en-PK", { maximumFractionDigits: 0 });
 }
 
-function daysAgo(dateStr: string): string {
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const days = Math.floor(diff / 86_400_000);
-  if (days === 0) return "today";
-  if (days === 1) return "1d ago";
-  return `${days}d ago`;
+function formatYearsExp(years: number): string {
+  const totalMonths = Math.round(years * 12);
+  const y = Math.floor(totalMonths / 12);
+  const m = totalMonths % 12;
+
+  if (y === 0) {
+    return `${m} ${m === 1 ? "month" : "months"}`;
+  }
+  if (m === 0) {
+    return `${y} ${y === 1 ? "year" : "years"}`;
+  }
+  return `${y} yr ${m} ${m === 1 ? "month" : "months"}`;
 }
 
 async function LeaderboardSection({ q, page }: { q: string; page: number }) {
@@ -55,7 +61,7 @@ async function LeaderboardSection({ q, page }: { q: string; page: number }) {
 
   let query = supabase
     .from("salary_submissions")
-    .select("id, company_id, role_id, company_raw, title, level, city, work_type, submission_type, salary_amount, currency, created_at, companies(canonical_name, logo_r2_key)", { count: "exact" })
+    .select("id, company_id, role_id, company_raw, title, level, city, work_type, submission_type, salary_amount, currency, years_experience, created_at, companies(canonical_name, logo_r2_key)", { count: "exact" })
     .eq("status", "approved")
     .order("created_at", { ascending: false })
     .range(from, to);
@@ -72,7 +78,7 @@ async function LeaderboardSection({ q, page }: { q: string; page: number }) {
 
   let userStatus: "none" | "pending" | "approved" | "rejected" | "expired" = "none";
   let rejectionReason: string | null = null;
-
+console.log(user);
   if (user) {
     const { data: latest } = await supabase
       .from("salary_submissions")
@@ -81,6 +87,8 @@ async function LeaderboardSection({ q, page }: { q: string; page: number }) {
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle();
+
+      console.log(latest);
 
     if (latest) {
       if (latest.status === "approved") {
@@ -96,6 +104,7 @@ async function LeaderboardSection({ q, page }: { q: string; page: number }) {
   }
 
   const hasAccess = userStatus === "approved";
+  console.log(hasAccess);
   const visibleRows = hasAccess ? rows : rows.slice(0, 3);
   const lockedCount = hasAccess ? 0 : Math.max(0, totalCount - 3);
 
@@ -129,10 +138,10 @@ async function LeaderboardSection({ q, page }: { q: string; page: number }) {
         <div className="flex items-center justify-between mb-4">
           <p className="text-sm font-medium text-neutral-900">Recent submissions</p>
         </div>
-        <LeaderboardFilters q={q} />
+        {hasAccess && <LeaderboardFilters q={q} />}
 
         <div className="border border-neutral-200 rounded-xl overflow-hidden">
-          <div className="grid grid-cols-12 gap-4 px-5 py-2.5 border-b border-neutral-100 bg-neutral-50/80">
+          <div className="grid grid-cols-12 gap-4 px-5 py-2.5 border-b border-[#c8e83a]/60 bg-[#E4FF70]/80">
             {[
               { label: "Company & Role", span: "col-span-4" },
               { label: "Level", span: "col-span-2" },
@@ -140,7 +149,7 @@ async function LeaderboardSection({ q, page }: { q: string; page: number }) {
               { label: "Type", span: "col-span-2" },
               { label: "Monthly", span: "col-span-2 text-right" },
             ].map(({ label, span }) => (
-              <div key={label} className={`${span} text-[11px] font-medium text-neutral-400 uppercase tracking-wider`}>
+              <div key={label} className={`${span} text-[11px] font-medium text-neutral-500 uppercase tracking-wider`}>
                 {label}
               </div>
             ))}
@@ -165,9 +174,9 @@ async function LeaderboardSection({ q, page }: { q: string; page: number }) {
                 className={`grid grid-cols-12 gap-4 px-5 py-4 items-center hover:bg-neutral-50/60 transition-colors ${i < visibleRows.length - 1 || lockedCount > 0 ? "border-b border-neutral-100" : ""}`}
               >
                 <div className="col-span-4 flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-neutral-100 flex items-center justify-center text-[11px] font-semibold text-neutral-500 flex-shrink-0 overflow-hidden">
+                  <div className="w-12 h-12 rounded-lg bg-neutral-100 flex items-center justify-center text-[11px] font-semibold text-neutral-500 flex-shrink-0 overflow-hidden">
                     {logoUrl
-                      ? <img src={logoUrl} alt={companyName} className="w-full h-full object-contain p-1" />
+                      ? <Image src={logoUrl} alt={companyName} className="w-full h-full object-contain p-1" width={48} height={48} />
                       : initials}
                   </div>
                   <div>
@@ -202,7 +211,7 @@ async function LeaderboardSection({ q, page }: { q: string; page: number }) {
                       {formatSalary(row.salary_amount)}
                     </p>
                     <p className="text-xs text-neutral-400 mt-0.5">
-                      {row.currency} · {daysAgo(row.created_at)}
+                      {row.currency}{row.years_experience != null ? ` · ${formatYearsExp(row.years_experience)}` : ""}
                     </p>
                   </div>
                 </div>
@@ -261,6 +270,43 @@ async function LeaderboardSection({ q, page }: { q: string; page: number }) {
   );
 }
 
+async function AnnouncementBanner() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  let hasAccess = false;
+  if (user) {
+    const { data: latest } = await supabase
+      .from("salary_submissions")
+      .select("status, expires_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (latest?.status === "approved") {
+      const expired = latest.expires_at ? new Date(latest.expires_at) < new Date() : false;
+      hasAccess = !expired;
+    }
+  }
+
+  if (hasAccess) return null;
+
+  return (
+    <div className="w-full bg-[#E4FF70] px-4 py-2.5 flex items-center justify-center gap-3 text-sm text-neutral-900">
+      <span>
+        <span className="font-semibold">Nectar Social, All3D, Neo Worlder and Turing</span> are paying in USD.
+      </span>
+      <Link
+        href="/submit"
+        className="inline-flex items-center gap-1 font-semibold bg-neutral-900 text-[#E4FF70] px-3 py-0.5 rounded-full text-xs hover:bg-neutral-700 transition-colors whitespace-nowrap"
+      >
+        Submit to unlock <ArrowRight className="w-3 h-3" />
+      </Link>
+    </div>
+  );
+}
+
 function LeaderboardSkeleton() {
   return (
     <section className="mx-auto w-full max-w-5xl px-6 pb-24 flex-1">
@@ -297,14 +343,17 @@ export default async function Home({
 
   return (
     <div className="min-h-screen bg-white text-neutral-900 flex flex-col">
+      <Suspense fallback={null}>
+        <AnnouncementBanner />
+      </Suspense>
       <SiteHeader />
 
       <section className="w-full pt-20 pb-16 text-left">
         <div className="mx-auto max-w-5xl px-6">
-          <h1 className="text-5xl sm:text-6xl font-bold tracking-tight text-neutral-900 leading-[1.08] mb-5">
+          <h1 className="text-5xl sm:text-6xl font-bold tracking-tight text-neutral-900 leading-[1.08] mb-2">
             Know what you&apos;re worth.
           </h1>
-          <p className="text-lg text-neutral-400 max-w-md mb-10 leading-relaxed">
+          <p className="text-lg text-neutral-400 max-w-md  leading-relaxed">
             Insights on companies, salaries, jobs and more!
           </p>
         </div>

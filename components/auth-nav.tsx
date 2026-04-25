@@ -23,7 +23,7 @@ export async function AuthNav() {
   return (
     <Link
       href="/auth/login"
-      className="px-3 py-1.5 text-sm text-neutral-500 hover:text-neutral-900 transition-colors rounded-md hover:bg-neutral-50"
+      className="px-3 py-1.5 text-sm text-neutral-600 hover:text-neutral-900 transition-colors rounded-md hover:bg-neutral-50"
     >
       Sign in
     </Link>
