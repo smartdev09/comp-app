@@ -354,7 +354,7 @@ export default async function Home({
             Know what you&apos;re worth.
           </h1>
           <p className="text-lg text-neutral-400 max-w-md  leading-relaxed">
-            Insights on companies, salaries, jobs and more!
+            Insights on companies, and salaries. <span className="text-black">All verified!</span>
           </p>
         </div>
       </section>
