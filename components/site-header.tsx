@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { AuthNav } from "@/components/auth-nav";
 
 export function SiteHeader() {
   return (
@@ -9,12 +11,9 @@ export function SiteHeader() {
           SalaryPK
         </Link>
         <nav className="flex items-center gap-1">
-          <Link
-            href="/auth/login"
-            className="px-3 py-1.5 text-sm text-neutral-500 hover:text-neutral-900 transition-colors rounded-md hover:bg-neutral-50"
-          >
-            Sign in
-          </Link>
+          <Suspense fallback={<div className="w-16 h-7 rounded-md bg-neutral-100 animate-pulse" />}>
+            <AuthNav />
+          </Suspense>
           <Link
             href="/submit"
             className="flex items-center gap-1.5 px-3.5 py-1.5 text-sm font-semibold bg-neutral-900 text-white rounded-lg hover:bg-neutral-700 transition-colors"

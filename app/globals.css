@@ -66,3 +66,9 @@
     @apply bg-background text-foreground;
   }
 }
+
+@layer utilities {
+  .bg-salary-glow {
+    background: radial-gradient(ellipse 100% 70% at 50% 100%, rgba(228,255,112,1) 0%, rgba(228,255,112,0.4) 45%, rgba(255,255,255,0.15) 70%, transparent 100%);
+  }
+}

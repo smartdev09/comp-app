@@ -1,5 +1,6 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import Link from "next/link";
 import { Suspense } from "react";
+import { ArrowLeft } from "lucide-react";
 
 async function ErrorContent({
   searchParams,
@@ -7,19 +8,10 @@ async function ErrorContent({
   searchParams: Promise<{ error: string }>;
 }) {
   const params = await searchParams;
-
   return (
-    <>
-      {params?.error ? (
-        <p className="text-sm text-muted-foreground">
-          Code error: {params.error}
-        </p>
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          An unspecified error occurred.
-        </p>
-      )}
-    </>
+    <p className="text-sm text-neutral-500">
+      {params?.error ? `Error: ${params.error}` : "An unspecified error occurred."}
+    </p>
   );
 }
 
@@ -29,21 +21,27 @@ export default function Page({
   searchParams: Promise<{ error: string }>;
 }) {
   return (
-    <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
-      <div className="w-full max-w-sm">
-        <div className="flex flex-col gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-2xl">
-                Sorry, something went wrong.
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Suspense>
-                <ErrorContent searchParams={searchParams} />
-              </Suspense>
-            </CardContent>
-          </Card>
+    <div className="min-h-screen bg-white flex flex-col">
+      <header className="border-b border-neutral-100">
+        <div className="mx-auto max-w-5xl px-6 h-14 flex items-center">
+          <Link href="/" className="text-sm font-semibold tracking-tight text-neutral-900">
+            SalaryPK
+          </Link>
+        </div>
+      </header>
+
+      <div className="flex-1 flex items-center justify-center px-6 py-16">
+        <div className="w-full max-w-sm border border-neutral-200 rounded-xl p-6 bg-white shadow-sm">
+          <h1 className="text-lg font-semibold text-neutral-900 mb-2">Something went wrong</h1>
+          <Suspense fallback={<p className="text-sm text-neutral-400">Loading…</p>}>
+            <ErrorContent searchParams={searchParams} />
+          </Suspense>
+          <Link
+            href="/auth/login"
+            className="inline-flex items-center gap-1.5 mt-5 text-sm text-neutral-500 hover:text-neutral-900 transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" /> Back to sign in
+          </Link>
         </div>
       </div>
     </div>
