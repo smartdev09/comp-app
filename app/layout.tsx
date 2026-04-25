@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque } from "next/font/google";
 import { ThemeProvider } from "next-themes";
+import { GoogleAnalytics } from "@/components/google-analytics";
+import { ScrollTracker } from "@/components/scroll-tracker";
 import "./globals.css";
 
 const defaultUrl = process.env.VERCEL_URL
@@ -28,6 +30,8 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${bricolage.variable} font-[family-name:var(--font-bricolage)] antialiased`}>
+        <GoogleAnalytics />
+        <ScrollTracker />
         <ThemeProvider
           attribute="class"
           defaultTheme="light"

@@ -141,6 +141,8 @@ console.log(user);
         {hasAccess && <LeaderboardFilters q={q} />}
 
         <div className="border border-neutral-200 rounded-xl overflow-hidden">
+          <div className="overflow-x-auto">
+          <div className="min-w-[680px]">
           <div className="grid grid-cols-12 gap-4 px-5 py-2.5 border-b border-[#c8e83a]/60 bg-[#E4FF70]/80">
             {[
               { label: "Company & Role", span: "col-span-4" },
@@ -260,6 +262,8 @@ console.log(user);
               </div>
             </div>
           )}
+          </div>
+          </div>
         </div>
 
         {hasAccess && (
@@ -312,6 +316,8 @@ function LeaderboardSkeleton() {
     <section className="mx-auto w-full max-w-5xl px-6 pb-24 flex-1">
       <div className="h-4 w-36 rounded bg-neutral-100 mb-4" />
       <div className="border border-neutral-200 rounded-xl overflow-hidden">
+        <div className="overflow-x-auto">
+        <div className="min-w-[680px]">
         <div className="h-9 bg-neutral-50/80 border-b border-neutral-100" />
         {[...Array(5)].map((_, i) => (
           <div key={i} className="grid grid-cols-12 gap-4 px-5 py-4 items-center border-b border-neutral-100 last:border-0">
@@ -328,6 +334,8 @@ function LeaderboardSkeleton() {
             <div className="col-span-2 flex justify-end"><div className="h-3 w-20 rounded bg-neutral-100" /></div>
           </div>
         ))}
+        </div>
+        </div>
       </div>
     </section>
   );

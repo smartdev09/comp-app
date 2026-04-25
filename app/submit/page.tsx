@@ -6,6 +6,7 @@ import { useState } from "react";
 import { ArrowLeft, ArrowRight, Upload, CheckCircle2, Briefcase, TrendingUp, DollarSign, X, Loader2 } from "lucide-react";
 import { SiteFooter } from "@/components/site-footer";
 import { createClient } from "@/lib/supabase/client";
+import { trackEvent } from "@/lib/analytics";
 
 const STEPS = ["Type", "Salary slip", "Company & role", "Compensation", "Details"];
 
@@ -134,13 +135,23 @@ export default function SubmitPage() {
       const key = await uploadSlip();
       if (!key) return;
     }
-    setStep((s) => s + 1);
+    const nextStep = step + 1;
+    trackEvent("form_step_complete", {
+      step: step,
+      step_name: STEPS[step],
+      next_step: nextStep,
+    });
+    setStep(nextStep);
   }
 
   async function handleSubmit() {
     if (!slipR2Key) return;
     setSubmitting(true);
     setError(null);
+
+    trackEvent("form_submit_click", {
+      submission_type: submissionType ?? "unknown",
+    });
 
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
@@ -174,6 +185,10 @@ export default function SubmitPage() {
         throw new Error(msg ?? "Submission failed");
       }
 
+      trackEvent("form_submitted", {
+        submission_type: submissionType ?? "unknown",
+        currency,
+      });
       setSubmitted(true);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Something went wrong");

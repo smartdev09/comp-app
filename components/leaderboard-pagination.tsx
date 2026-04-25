@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useTransition } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { trackEvent } from "@/lib/analytics";
 
 export function LeaderboardPagination({
   page,
@@ -18,7 +19,8 @@ export function LeaderboardPagination({
 
   if (totalPages <= 1) return null;
 
-  function go(next: number) {
+  function go(next: number, direction: "prev" | "next") {
+    trackEvent("leaderboard_page_change", { page: next, direction });
     const params = new URLSearchParams(searchParams.toString());
     if (next === 1) {
       params.delete("page");
@@ -37,14 +39,14 @@ export function LeaderboardPagination({
       </p>
       <div className="flex items-center gap-1">
         <button
-          onClick={() => go(page - 1)}
+          onClick={() => go(page - 1, "prev")}
           disabled={page <= 1}
           className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-neutral-200 hover:bg-neutral-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors text-xs font-medium"
         >
           <ChevronLeft className="w-3.5 h-3.5" /> Prev
         </button>
         <button
-          onClick={() => go(page + 1)}
+          onClick={() => go(page + 1, "next")}
           disabled={page >= totalPages}
           className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-neutral-200 hover:bg-neutral-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors text-xs font-medium"
         >
