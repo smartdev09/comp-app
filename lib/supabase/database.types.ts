@@ -47,6 +47,7 @@ export type Database = {
           id: string
           logo_r2_key: string | null
           logo_updated_at: string | null
+          slug: string
         }
         Insert: {
           aliases?: string[]
@@ -55,6 +56,7 @@ export type Database = {
           id?: string
           logo_r2_key?: string | null
           logo_updated_at?: string | null
+          slug: string
         }
         Update: {
           aliases?: string[]
@@ -63,6 +65,58 @@ export type Database = {
           id?: string
           logo_r2_key?: string | null
           logo_updated_at?: string | null
+          slug?: string
+        }
+        Relationships: []
+      }
+      company_industries: {
+        Row: {
+          company_id: string
+          industry_id: string
+        }
+        Insert: {
+          company_id: string
+          industry_id: string
+        }
+        Update: {
+          company_id?: string
+          industry_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_industries_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_industries_industry_id_fkey"
+            columns: ["industry_id"]
+            isOneToOne: false
+            referencedRelation: "industries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      industries: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          slug: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          slug: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          slug?: string
         }
         Relationships: []
       }
@@ -96,18 +150,21 @@ export type Database = {
           canonical_name: string
           created_at: string
           id: string
+          slug: string
         }
         Insert: {
           aliases?: string[]
           canonical_name: string
           created_at?: string
           id?: string
+          slug: string
         }
         Update: {
           aliases?: string[]
           canonical_name?: string
           created_at?: string
           id?: string
+          slug?: string
         }
         Relationships: []
       }

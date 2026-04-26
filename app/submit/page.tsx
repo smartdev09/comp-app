@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Upload, CheckCircle2, Briefcase, TrendingUp, Dol
 import { SiteFooter } from "@/components/site-footer";
 import { createClient } from "@/lib/supabase/client";
 import { trackEvent } from "@/lib/analytics";
+import { SITE_NAME } from "@/lib/brand";
 
 const STEPS = ["Type", "Salary slip", "Company & role", "Compensation", "Details"];
 
@@ -213,7 +214,7 @@ export default function SubmitPage() {
     <div className="min-h-screen bg-neutral-50 text-neutral-900 flex flex-col">
       <header className="bg-white border-b border-neutral-100">
         <div className="mx-auto max-w-5xl px-6 h-14 flex items-center justify-between">
-          <Link href="/" className="text-sm font-semibold tracking-tight">SalaryPK</Link>
+          <Link href="/" className="text-sm font-semibold tracking-tight">{SITE_NAME}</Link>
           <Link href="/" className="flex items-center gap-1.5 text-sm text-neutral-400 hover:text-neutral-700 transition-colors">
             <ArrowLeft className="w-3.5 h-3.5" /> Cancel
           </Link>

@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { MergeTool } from "@/components/admin/merge-tool";
+import { SlugEditor } from "@/components/admin/slug-editor";
 
 async function RolesContent() {
   const admin = createAdminClient();
   const { data: roles } = await admin
     .from("roles")
-    .select("id, canonical_name, aliases, created_at")
+    .select("id, canonical_name, aliases, slug, created_at")
     .order("canonical_name");
 
   const items = roles ?? [];
@@ -17,7 +18,7 @@ async function RolesContent() {
 
       <div className="border border-neutral-200 rounded-xl overflow-hidden bg-white">
         <div className="grid grid-cols-12 gap-4 px-5 py-2.5 border-b border-neutral-100 bg-neutral-50/80 text-[11px] font-medium text-neutral-400 uppercase tracking-wider">
-          <div className="col-span-4">Role</div>
+          <div className="col-span-4">Role / Slug</div>
           <div className="col-span-8">Aliases</div>
         </div>
 
@@ -26,11 +27,12 @@ async function RolesContent() {
         )}
 
         {items.map((r) => (
-          <div key={r.id} className="grid grid-cols-12 gap-4 px-5 py-3.5 items-center border-b border-neutral-100 last:border-0">
+          <div key={r.id} className="grid grid-cols-12 gap-4 px-5 py-3.5 items-start border-b border-neutral-100 last:border-0">
             <div className="col-span-4">
               <p className="text-sm font-medium text-neutral-900">{r.canonical_name}</p>
+              <SlugEditor entityType="roles" id={r.id} initialSlug={r.slug} />
             </div>
-            <div className="col-span-8">
+            <div className="col-span-8 pt-0.5">
               {r.aliases.length > 0 ? (
                 <div className="flex flex-wrap gap-1">
                   {r.aliases.map((a) => (

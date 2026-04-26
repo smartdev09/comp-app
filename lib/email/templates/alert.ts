@@ -15,7 +15,7 @@ export function sendAlertEmail(
     to,
     subject: `New salary match: ${details.companyName} · ${details.city}`,
     html: `
-      <p>A new salary matching your alert was approved on <strong>SalaryPK</strong>.</p>
+      <p>A new salary matching your alert was approved on <strong>Takhleeeq</strong>.</p>
       <table style="border-collapse:collapse;margin:16px 0">
         <tr><td style="color:#888;padding-right:16px">Company</td><td>${details.companyName}</td></tr>
         <tr><td style="color:#888;padding-right:16px">Role</td><td>${details.title}</td></tr>
