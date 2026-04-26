@@ -1,7 +1,9 @@
-import { GoogleAuthButton } from "@/components/google-auth-button";
-import { SiteFooter } from "@/components/site-footer";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck, CheckCircle2, KeyRound } from "lucide-react";
+
+import { GoogleAuthButton } from "@/components/google-auth-button";
+import { SiteFooter } from "@/components/site-footer";
+import { SITE_NAME } from "@/lib/brand";
 
 export default function Page() {
   return (
@@ -10,7 +12,7 @@ export default function Page() {
       <header className="border-b border-neutral-100">
         <div className="mx-auto max-w-5xl px-6 h-14 flex items-center justify-between">
           <Link href="/" className="text-sm font-semibold tracking-tight text-neutral-900">
-            SalaryPK
+            {SITE_NAME}
           </Link>
           <Link
             href="/"
@@ -31,7 +33,7 @@ export default function Page() {
               <span className="text-neutral-900 text-xs font-bold">S</span>
             </div>
             <h1 className="text-xl font-semibold text-neutral-900 tracking-tight">
-              Welcome to SalaryPK
+              Welcome to {SITE_NAME}
             </h1>
             <p className="text-sm text-neutral-400 mt-1.5">
               Sign in to view or submit salaries
