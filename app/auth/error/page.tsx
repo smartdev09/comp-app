@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowLeft } from "lucide-react";
+import { SITE_NAME } from "@/lib/brand";
 
 async function ErrorContent({
   searchParams,
@@ -25,7 +26,7 @@ export default function Page({
       <header className="border-b border-neutral-100">
         <div className="mx-auto max-w-5xl px-6 h-14 flex items-center">
           <Link href="/" className="text-sm font-semibold tracking-tight text-neutral-900">
-            SalaryPK
+            {SITE_NAME}
           </Link>
         </div>
       </header>

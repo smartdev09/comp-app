@@ -3,6 +3,13 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Database } from "@/lib/supabase/database.types";
 
+function toSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 type SubmissionInsert = Database["public"]["Tables"]["salary_submissions"]["Insert"];
 
 export async function POST(request: NextRequest) {
@@ -31,7 +38,7 @@ export async function POST(request: NextRequest) {
     } else {
       const { data: created } = await admin
         .from("companies")
-        .insert({ canonical_name: companyRaw })
+        .insert({ canonical_name: companyRaw, slug: toSlug(companyRaw) })
         .select("id")
         .single();
       companyId = created?.id ?? null;
@@ -53,7 +60,7 @@ export async function POST(request: NextRequest) {
     } else {
       const { data: created } = await admin
         .from("roles")
-        .insert({ canonical_name: roleRaw })
+        .insert({ canonical_name: roleRaw, slug: toSlug(roleRaw) })
         .select("id")
         .single();
       roleId = created?.id ?? null;
