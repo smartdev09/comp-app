@@ -148,6 +148,7 @@ export default async function RolePage({
         levelBreakdown,
         companyBreakdown,
         cityBreakdown,
+        agg.currency,
       )
     : [];
 
@@ -209,7 +210,7 @@ export default async function RolePage({
           </h1>
           {agg ? (
             <p className="text-neutral-400 mt-2">
-              {agg.count} verified {agg.count === 1 ? "salary" : "salaries"} · {fmt(agg.min)} – {fmt(agg.max)}
+              {agg.count} verified {agg.count === 1 ? "salary" : "salaries"} · {fmt(agg.min, agg.currency)} – {fmt(agg.max, agg.currency)}
               {companyBreakdown.length > 0 && ` · ${companyBreakdown.length} ${companyBreakdown.length === 1 ? "company" : "companies"}`}
             </p>
           ) : (
@@ -397,7 +398,7 @@ export default async function RolePage({
                   </div>
                   <div className="flex items-center gap-3 flex-shrink-0">
                     <span className="text-sm font-semibold text-neutral-900 bg-[#E4FF70] px-3 py-1 rounded-full tabular-nums whitespace-nowrap">
-                      {fmt(c.min)} – {fmt(c.max)}
+                      {fmt(c.min, agg?.currency)} – {fmt(c.max, agg?.currency)}
                     </span>
                     <ArrowRight className="w-4 h-4 text-neutral-400 group-hover:text-neutral-700 transition-colors flex-shrink-0" />
                   </div>
