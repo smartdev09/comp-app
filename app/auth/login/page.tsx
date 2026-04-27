@@ -5,7 +5,13 @@ import { GoogleAuthButton } from "@/components/google-auth-button";
 import { SiteFooter } from "@/components/site-footer";
 import { SITE_NAME } from "@/lib/brand";
 
-export default function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
+  const { next } = await searchParams;
+
   return (
     <div className="min-h-screen bg-white flex flex-col">
       {/* Header — same max-w and px as site header */}
@@ -42,7 +48,7 @@ export default function Page() {
 
           {/* Auth card */}
           <div className="border border-neutral-200 rounded-xl p-5 bg-white shadow-sm mb-4">
-            <GoogleAuthButton />
+            <GoogleAuthButton next={next} />
           </div>
 
           {/* Trust */}
