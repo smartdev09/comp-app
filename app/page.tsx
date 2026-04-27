@@ -105,8 +105,8 @@ console.log(user);
 
   const hasAccess = userStatus === "approved";
   console.log(hasAccess);
-  const visibleRows = hasAccess ? rows : rows.slice(0, 3);
-  const lockedCount = hasAccess ? 0 : Math.max(0, totalCount - 3);
+  const visibleRows = hasAccess ? rows : rows.slice(0, 1);
+  const lockedCount = hasAccess ? 0 : Math.max(0, totalCount - 1);
 
   return (
     <>
