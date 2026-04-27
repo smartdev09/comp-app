@@ -30,12 +30,13 @@ export function generateCompanyFaqs(
   levelBreakdown: LevelBreakdown[],
   roleBreakdown: NamedBreakdown[],
   cityBreakdown: NamedBreakdown[],
+  currency = "PKR",
 ): FaqItem[] {
   const faqs: FaqItem[] = [];
 
   faqs.push({
     question: `What is the salary range at ${companyName}?`,
-    answer: `Employees at ${companyName} earn between ${fmt(minSalary)} and ${fmt(maxSalary)}, based on ${submissionWord(totalCount)}.`,
+    answer: `Employees at ${companyName} earn between ${fmt(minSalary, currency)} and ${fmt(maxSalary, currency)}, based on ${submissionWord(totalCount)}.`,
   });
 
   for (const l of levelBreakdown) {
@@ -43,7 +44,7 @@ export function generateCompanyFaqs(
     const label = LEVEL_LABELS[l.level] ?? l.level;
     faqs.push({
       question: `What do ${label} employees at ${companyName} earn?`,
-      answer: `${label} employees at ${companyName} earn between ${fmt(l.min)} and ${fmt(l.max)}, based on ${submissionWord(l.count)}.`,
+      answer: `${label} employees at ${companyName} earn between ${fmt(l.min, currency)} and ${fmt(l.max, currency)}, based on ${submissionWord(l.count)}.`,
     });
   }
 
@@ -51,7 +52,7 @@ export function generateCompanyFaqs(
     if (r.count < MIN_THRESHOLD) continue;
     faqs.push({
       question: `What does ${companyName} pay ${r.name}s?`,
-      answer: `${r.name}s at ${companyName} earn between ${fmt(r.min)} and ${fmt(r.max)}, based on ${submissionWord(r.count)}.`,
+      answer: `${r.name}s at ${companyName} earn between ${fmt(r.min, currency)} and ${fmt(r.max, currency)}, based on ${submissionWord(r.count)}.`,
     });
   }
 
@@ -59,7 +60,7 @@ export function generateCompanyFaqs(
     if (c.count < MIN_THRESHOLD) continue;
     faqs.push({
       question: `What do employees at ${companyName} earn in ${c.name}?`,
-      answer: `Employees at ${companyName} in ${c.name} earn between ${fmt(c.min)} and ${fmt(c.max)}, based on ${submissionWord(c.count)}.`,
+      answer: `Employees at ${companyName} in ${c.name} earn between ${fmt(c.min, currency)} and ${fmt(c.max, currency)}, based on ${submissionWord(c.count)}.`,
     });
   }
 
@@ -74,12 +75,13 @@ export function generateRoleFaqs(
   levelBreakdown: LevelBreakdown[],
   companyBreakdown: NamedBreakdown[],
   cityBreakdown: NamedBreakdown[],
+  currency = "PKR",
 ): FaqItem[] {
   const faqs: FaqItem[] = [];
 
   faqs.push({
     question: `What is the ${roleName} salary range in Pakistan?`,
-    answer: `${roleName}s in Pakistan earn between ${fmt(minSalary)} and ${fmt(maxSalary)}, based on ${submissionWord(totalCount)}.`,
+    answer: `${roleName}s in Pakistan earn between ${fmt(minSalary, currency)} and ${fmt(maxSalary, currency)}, based on ${submissionWord(totalCount)}.`,
   });
 
   for (const l of levelBreakdown) {
@@ -87,7 +89,7 @@ export function generateRoleFaqs(
     const label = LEVEL_LABELS[l.level] ?? l.level;
     faqs.push({
       question: `What do ${label} ${roleName}s earn in Pakistan?`,
-      answer: `${label} ${roleName}s in Pakistan earn between ${fmt(l.min)} and ${fmt(l.max)}, based on ${submissionWord(l.count)}.`,
+      answer: `${label} ${roleName}s in Pakistan earn between ${fmt(l.min, currency)} and ${fmt(l.max, currency)}, based on ${submissionWord(l.count)}.`,
     });
   }
 
@@ -95,7 +97,7 @@ export function generateRoleFaqs(
     if (c.count < MIN_THRESHOLD) continue;
     faqs.push({
       question: `What does ${c.name} pay ${roleName}s?`,
-      answer: `${roleName}s at ${c.name} earn between ${fmt(c.min)} and ${fmt(c.max)}, based on ${submissionWord(c.count)}.`,
+      answer: `${roleName}s at ${c.name} earn between ${fmt(c.min, currency)} and ${fmt(c.max, currency)}, based on ${submissionWord(c.count)}.`,
     });
   }
 
@@ -103,14 +105,14 @@ export function generateRoleFaqs(
     if (city.count < MIN_THRESHOLD) continue;
     faqs.push({
       question: `What is the ${roleName} salary in ${city.name}?`,
-      answer: `${roleName}s in ${city.name} earn between ${fmt(city.min)} and ${fmt(city.max)}, based on ${submissionWord(city.count)}.`,
+      answer: `${roleName}s in ${city.name} earn between ${fmt(city.min, currency)} and ${fmt(city.max, currency)}, based on ${submissionWord(city.count)}.`,
     });
   }
 
   if (totalCount >= HIGH_THRESHOLD) {
     faqs.push({
       question: `What is the highest reported ${roleName} salary in Pakistan?`,
-      answer: `The highest verified ${roleName} salary on Takhleeq is ${fmt(maxSalary)}, based on ${submissionWord(totalCount)}.`,
+      answer: `The highest verified ${roleName} salary on Takhleeq is ${fmt(maxSalary, currency)}, based on ${submissionWord(totalCount)}.`,
     });
   }
 
@@ -125,19 +127,20 @@ export function generateIndustryFaqs(
   levelBreakdown: LevelBreakdown[],
   roleBreakdown: NamedBreakdown[],
   companyBreakdown: NamedBreakdown[],
+  currency = "PKR",
 ): FaqItem[] {
   const faqs: FaqItem[] = [];
 
   faqs.push({
     question: `What is the average salary in ${industryName} in Pakistan?`,
-    answer: `Employees in ${industryName} companies in Pakistan earn between ${fmt(minSalary)} and ${fmt(maxSalary)}, based on ${submissionWord(totalCount)}.`,
+    answer: `Employees in ${industryName} companies in Pakistan earn between ${fmt(minSalary, currency)} and ${fmt(maxSalary, currency)}, based on ${submissionWord(totalCount)}.`,
   });
 
   for (const r of roleBreakdown) {
     if (r.count < MIN_THRESHOLD) continue;
     faqs.push({
       question: `What do ${r.name}s earn in ${industryName} in Pakistan?`,
-      answer: `${r.name}s in ${industryName} companies earn between ${fmt(r.min)} and ${fmt(r.max)}, based on ${submissionWord(r.count)}.`,
+      answer: `${r.name}s in ${industryName} companies earn between ${fmt(r.min, currency)} and ${fmt(r.max, currency)}, based on ${submissionWord(r.count)}.`,
     });
   }
 
@@ -146,7 +149,7 @@ export function generateIndustryFaqs(
     const label = LEVEL_LABELS[l.level] ?? l.level;
     faqs.push({
       question: `What do ${label} employees earn in ${industryName} in Pakistan?`,
-      answer: `${label} employees in ${industryName} companies earn between ${fmt(l.min)} and ${fmt(l.max)}, based on ${submissionWord(l.count)}.`,
+      answer: `${label} employees in ${industryName} companies earn between ${fmt(l.min, currency)} and ${fmt(l.max, currency)}, based on ${submissionWord(l.count)}.`,
     });
   }
 
@@ -155,7 +158,7 @@ export function generateIndustryFaqs(
     if (top) {
       faqs.push({
         question: `Which ${industryName} company pays the most in Pakistan?`,
-        answer: `Among verified submissions, ${top.name} reports the highest salaries in ${industryName}, with a range of ${fmt(top.min)}–${fmt(top.max)}.`,
+        answer: `Among verified submissions, ${top.name} reports the highest salaries in ${industryName}, with a range of ${fmt(top.min, currency)}–${fmt(top.max, currency)}.`,
       });
     }
   }
@@ -176,7 +179,7 @@ export function buildFaqJsonLd(faqs: FaqItem[]) {
 }
 
 // Aggregate helpers
-type SubRow = { salary_amount: number; level: string };
+type SubRow = { salary_amount: number; level: string; currency?: string };
 
 export function computeAggregates(submissions: SubRow[]) {
   if (submissions.length === 0) return null;
@@ -184,7 +187,16 @@ export function computeAggregates(submissions: SubRow[]) {
   const min = Math.min(...amounts);
   const max = Math.max(...amounts);
   const avg = amounts.reduce((a, b) => a + b, 0) / amounts.length;
-  return { count: submissions.length, min, max, avg };
+
+  // Pick the most frequently occurring currency; fall back to PKR
+  const currencyCount = new Map<string, number>();
+  for (const s of submissions) {
+    const c = s.currency ?? "PKR";
+    currencyCount.set(c, (currencyCount.get(c) ?? 0) + 1);
+  }
+  const currency = [...currencyCount.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "PKR";
+
+  return { count: submissions.length, min, max, avg, currency };
 }
 
 export function computeLevelBreakdown(submissions: SubRow[]): LevelBreakdown[] {

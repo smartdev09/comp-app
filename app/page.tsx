@@ -210,10 +210,10 @@ console.log(user);
                   )}
                   <div className="text-right">
                     <p className="text-sm font-semibold text-neutral-900 tabular-nums">
-                      {formatSalary(row.salary_amount)}
+                      <span className="text-neutral-400 font-normal mr-0.5">{row.currency}</span>{formatSalary(row.salary_amount)}
                     </p>
                     <p className="text-xs text-neutral-400 mt-0.5">
-                      {row.currency}{row.years_experience != null ? ` · ${formatYearsExp(row.years_experience)}` : ""}
+                      {row.years_experience != null ? `${formatYearsExp(row.years_experience)} exp` : ""}
                     </p>
                   </div>
                 </div>
@@ -361,9 +361,10 @@ export default async function Home({
           <h1 className="text-5xl sm:text-6xl font-bold tracking-tight text-neutral-900 leading-[1.08] mb-2">
             Know what you&apos;re worth.
           </h1>
-          <p className="text-lg text-neutral-400 max-w-md  leading-relaxed">
+          <p className="text-lg text-neutral-400 max-w-md leading-relaxed">
             Insights on companies, and salaries. <span className="text-black">All verified!</span>
           </p>
+     
         </div>
       </section>
 

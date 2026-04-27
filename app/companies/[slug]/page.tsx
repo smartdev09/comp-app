@@ -137,6 +137,7 @@ export default async function CompanyPage({
         levelBreakdown,
         roleBreakdown,
         cityBreakdown,
+        agg.currency,
       )
     : [];
 
@@ -212,7 +213,7 @@ export default async function CompanyPage({
               </h1>
               {agg ? (
                 <p className="text-neutral-400 mt-1.5">
-                  {agg.count} verified {agg.count === 1 ? "salary" : "salaries"} · {fmt(agg.min)} – {fmt(agg.max)}
+                  {agg.count} verified {agg.count === 1 ? "salary" : "salaries"} · {fmt(agg.min, agg.currency)} – {fmt(agg.max, agg.currency)}
                 </p>
               ) : (
                 <p className="text-neutral-400 mt-1.5">No verified salaries yet.</p>
@@ -284,9 +285,8 @@ export default async function CompanyPage({
                       </div>
                       <div className="col-span-3 text-right">
                         <p className="text-sm font-semibold text-neutral-900 tabular-nums">
-                          {row.salary_amount.toLocaleString("en-PK", { maximumFractionDigits: 0 })}
+                          <span className="text-neutral-400 font-normal mr-0.5">{row.currency}</span>{row.salary_amount.toLocaleString("en-PK", { maximumFractionDigits: 0 })}
                         </p>
-                        <p className="text-xs text-neutral-400">{row.currency}</p>
                       </div>
                     </div>
                   ))}
@@ -364,7 +364,7 @@ export default async function CompanyPage({
                   </div>
                   <div className="flex items-center gap-3 flex-shrink-0">
                     <span className="text-sm font-semibold text-neutral-900 bg-[#E4FF70] px-3 py-1 rounded-full tabular-nums whitespace-nowrap">
-                      {fmt(role.min)} – {fmt(role.max)}
+                      {fmt(role.min, agg?.currency)} – {fmt(role.max, agg?.currency)}
                     </span>
                     <ArrowRight className="w-4 h-4 text-neutral-400 group-hover:text-neutral-700 transition-colors flex-shrink-0" />
                   </div>

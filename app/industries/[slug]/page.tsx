@@ -161,6 +161,7 @@ export default async function IndustryPage({
         levelBreakdown,
         roleBreakdown,
         companyBreakdown,
+        agg.currency,
       )
     : [];
 
@@ -188,7 +189,7 @@ export default async function IndustryPage({
           </h1>
           {agg ? (
             <p className="text-neutral-400 mt-2">
-              {agg.count} verified {agg.count === 1 ? "salary" : "salaries"} · {fmt(agg.min)} – {fmt(agg.max)} · {companies.length} {companies.length === 1 ? "company" : "companies"}
+              {agg.count} verified {agg.count === 1 ? "salary" : "salaries"} · {fmt(agg.min, agg.currency)} – {fmt(agg.max, agg.currency)} · {companies.length} {companies.length === 1 ? "company" : "companies"}
             </p>
           ) : (
             <p className="text-neutral-400 mt-2">No verified salaries yet in this industry.</p>
