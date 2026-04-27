@@ -36,23 +36,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const staticRoutes: MetadataRoute.Sitemap = [
-    {
-      url: SITE_URL,
-      changeFrequency: "daily",
-      priority: 1,
-    },
-    {
-      url: `${SITE_URL}/layoffs`,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${SITE_URL}/submit`,
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
+    { url: SITE_URL, changeFrequency: "daily", priority: 1 },
+    { url: `${SITE_URL}/layoffs`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${SITE_URL}/submit`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/companies`, changeFrequency: "daily", priority: 0.9 },
-    { url: `${SITE_URL}/roles`, changeFrequency: "daily", priority: 0.9 }
+    { url: `${SITE_URL}/roles`, changeFrequency: "daily", priority: 0.9 },
   ];
 
   const companyRoutes: MetadataRoute.Sitemap = (companies ?? []).map((c) => ({
