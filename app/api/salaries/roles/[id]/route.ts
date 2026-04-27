@@ -1,0 +1,32 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+
+export const dynamic = "force-dynamic";
+
+export async function GET(
+  _req: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const { id } = await params;
+  const supabase = await createClient();
+
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  // Verify contributor access
+  const { count } = await supabase
+    .from("salary_submissions")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .eq("status", "approved");
+  if ((count ?? 0) === 0) return NextResponse.json({ error: "No access" }, { status: 403 });
+
+  const { data: rows } = await supabase
+    .from("salary_submissions")
+    .select("id, salary_amount, level, city, work_type, currency, created_at, title, company_id, companies(id, canonical_name, slug, logo_r2_key)")
+    .eq("role_id", id)
+    .eq("status", "approved")
+    .order("created_at", { ascending: false });
+
+  return NextResponse.json({ rows: rows ?? [] });
+}
