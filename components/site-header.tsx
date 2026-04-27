@@ -22,6 +22,12 @@ export function SiteHeader() {
               <ArrowRight className="w-3.5 h-3.5 text-neutral-400 group-hover:text-neutral-700 transition-colors" />
             </Link>
           </div>
+          <Link href="/companies" className="hidden sm:block text-sm text-neutral-500 hover:text-neutral-900 px-3 py-1.5 rounded-md hover:bg-neutral-100 transition-colors">
+            Companies
+          </Link>
+          <Link href="/roles" className="hidden sm:block text-sm text-neutral-500 hover:text-neutral-900 px-3 py-1.5 rounded-md hover:bg-neutral-100 transition-colors">
+            Roles
+          </Link>
           <Suspense fallback={<div className="w-16 h-7 rounded-md bg-neutral-100 animate-pulse" />}>
             <AuthNav />
           </Suspense>

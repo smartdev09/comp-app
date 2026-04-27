@@ -178,6 +178,67 @@ export function buildFaqJsonLd(faqs: FaqItem[]) {
   };
 }
 
+export function buildDatasetJsonLd({
+  name,
+  description,
+  url,
+  minValue,
+  maxValue,
+  count,
+  lastUpdated,
+  creatorName,
+}: {
+  name: string;
+  description: string;
+  url: string;
+  minValue: number;
+  maxValue: number;
+  count: number;
+  lastUpdated?: string;
+  creatorName: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": ["Dataset", "WebPage"],
+    name,
+    description,
+    url,
+    isAccessibleForFree: false,
+    hasPart: {
+      "@type": "WebPageElement",
+      isAccessibleForFree: false,
+      cssSelector: ".gated-rows",
+    },
+    variableMeasured: [
+      {
+        "@type": "PropertyValue",
+        name: "Monthly salary (PKR)",
+        minValue,
+        maxValue,
+        unitText: "PKR",
+        measurementTechnique: `Based on ${count} verified salary submissions`,
+      },
+    ],
+    ...(lastUpdated ? { dateModified: lastUpdated } : {}),
+    creator: { "@type": "Organization", name: creatorName },
+  };
+}
+
+export function buildBreadcrumbJsonLd(
+  items: { name: string; url?: string }[],
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.name,
+      ...(item.url ? { item: item.url } : {}),
+    })),
+  };
+}
+
 // Aggregate helpers
 type SubRow = { salary_amount: number; level: string; currency?: string };
 

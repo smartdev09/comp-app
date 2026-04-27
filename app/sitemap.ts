@@ -11,11 +11,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { data: companies },
     { data: roles },
     { data: industries },
+    { data: latestByCompany },
+    { data: latestByRole },
   ] = await Promise.all([
-    supabase.from("companies").select("slug, created_at"),
-    supabase.from("roles").select("slug, created_at"),
+    supabase.from("companies").select("slug, created_at, id"),
+    supabase.from("roles").select("slug, created_at, id"),
     supabase.from("industries").select("slug, created_at"),
+    supabase.from("salary_submissions").select("company_id, created_at").eq("status", "approved").order("created_at", { ascending: false }),
+    supabase.from("salary_submissions").select("role_id, created_at").eq("status", "approved").order("created_at", { ascending: false }),
   ]);
+
+  // Build latest submission date maps
+  const companyLatest = new Map<string, string>();
+  for (const s of latestByCompany ?? []) {
+    if (s.company_id && !companyLatest.has(s.company_id)) {
+      companyLatest.set(s.company_id, s.created_at);
+    }
+  }
+  const roleLatest = new Map<string, string>();
+  for (const s of latestByRole ?? []) {
+    if (s.role_id && !roleLatest.has(s.role_id)) {
+      roleLatest.set(s.role_id, s.created_at);
+    }
+  }
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
@@ -33,18 +51,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.6,
     },
+    { url: `${SITE_URL}/companies`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${SITE_URL}/roles`, changeFrequency: "daily", priority: 0.9 }
   ];
 
   const companyRoutes: MetadataRoute.Sitemap = (companies ?? []).map((c) => ({
     url: `${SITE_URL}/companies/${c.slug}`,
-    lastModified: c.created_at,
+    lastModified: companyLatest.get(c.id) ?? c.created_at,
     changeFrequency: "weekly",
     priority: 0.8,
   }));
 
   const roleRoutes: MetadataRoute.Sitemap = (roles ?? []).map((r) => ({
     url: `${SITE_URL}/roles/${r.slug}`,
-    lastModified: r.created_at,
+    lastModified: roleLatest.get(r.id) ?? r.created_at,
     changeFrequency: "weekly",
     priority: 0.9,
   }));

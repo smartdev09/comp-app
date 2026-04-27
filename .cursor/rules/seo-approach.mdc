@@ -1,0 +1,77 @@
+---
+description: SEO architecture patterns for Takhleeq — must be followed when editing landing pages, sitemaps, metadata, or content gating
+alwaysApply: true
+---
+
+# SEO Architecture — Takhleeq
+
+Full strategy is in `SEO.md`. This rule captures the patterns every agent must preserve.
+
+## Three-tier landing page structure
+
+```
+/industries/[slug]  →  /companies/[slug]  →  /roles/[slug]
+```
+
+Each tier links to both others. Do not break this internal link graph.
+Every public page must be in `app/sitemap.ts` and accessible without auth (see `lib/supabase/proxy.ts`).
+
+## Content gating — server-side only
+
+Gate decisions are made **server-side** via `lib/gate.ts → checkUserAccess()`. Do not use client-side checks as the primary gate.
+
+```ts
+// ✅ CORRECT — in any landing page Server Component
+const [submissions, hasAccess] = await Promise.all([
+  getCachedSubmissions(id),   // unstable_cache, revalidate: 3600
+  checkUserAccess(),          // reads Supabase session cookie
+]);
+const visibleRows = hasAccess ? submissions : submissions.slice(0, 3);
+const lockedRows  = hasAccess ? [] : submissions.slice(3);
+```
+
+- Do NOT add `export const revalidate` to these pages — it conflicts with `cookies()`.
+- Use `unstable_cache` with `tags: ["submissions"]` for all heavy Supabase queries.
+- Google always crawls without cookies → always gets the 3-row public view → safe for SEO.
+
+## Suppression floor
+
+Pages with 0 approved submissions → `notFound()` (404, no index).
+Pages with 1–4 submissions → rendered but `robots: { index: false, follow: true }`.
+Pages with ≥5 submissions → fully indexed with `noarchive`, `max-snippet: 160`.
+
+```ts
+if (submissions.length === 0) notFound();
+const robotsDirective = count < 5
+  ? { index: false, follow: true }
+  : { index: true, follow: true, noarchive: true, "max-snippet": 160, "max-image-preview": "large" };
+```
+
+## JSON-LD — three schemas per landing page
+
+Always inject with `next/script`, never bare `<script>` tags.
+
+| Schema | Purpose |
+|---|---|
+| `BreadcrumbList` | Breadcrumb rich results |
+| `Dataset` | Signals gated salary data; must include `cssSelector: ".gated-rows"` |
+| `FAQPage` | FAQ rich results (conditional on having ≥1 FAQ) |
+
+## Gated section markup
+
+The locked overlay div must have `className="gated-rows"` so the `Dataset` JSON-LD `cssSelector` resolves correctly. Placeholder skeleton rows must have `data-nosnippet`.
+
+## Slug generation
+
+New companies/roles created via `app/api/submissions/route.ts` must include a `slug` on insert (use the `toSlug` helper in that file). The `slug` column is `NOT NULL`.
+
+## Public path list
+
+`lib/supabase/proxy.ts` must always include `/companies`, `/roles`, `/industries`, `/submit`, `/sitemap.xml`, `/robots.txt` as public paths. Do not gate these behind auth.
+
+## Do not
+
+- Do not pass functions as props from Server to Client Components (causes serialization errors).
+- Do not call `cookies()` inside `generateStaticParams` — use `createAdminClient()` there instead.
+- Do not use bare `<script>` tags for JSON-LD inside JSX.
+- Do not delete `generateStaticParams` — it pre-populates slugs at build time.

@@ -29,9 +29,9 @@ export default function Page() {
 
           {/* Logo mark */}
           <div className="mb-8 text-center">
-            <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#E4FF70] mb-4">
+            {/* <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#E4FF70] mb-4">
               <span className="text-neutral-900 text-xs font-bold">S</span>
-            </div>
+            </div> */}
             <h1 className="text-xl font-semibold text-neutral-900 tracking-tight">
               Welcome to {SITE_NAME}
             </h1>

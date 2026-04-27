@@ -55,6 +55,7 @@ export async function updateSession(request: NextRequest) {
     pathname === "/robots.txt" ||
     pathname.startsWith("/auth") ||
     pathname.startsWith("/login") ||
+    pathname.startsWith("/submit") ||
     pathname.startsWith("/companies") ||
     pathname.startsWith("/roles") ||
     pathname.startsWith("/industries");

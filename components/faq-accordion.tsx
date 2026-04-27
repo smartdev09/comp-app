@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { SITE_NAME } from "@/lib/brand";
 
 export interface FaqItem {
   question: string;
@@ -14,7 +15,7 @@ interface FaqAccordionProps {
   totalCount?: number;
 }
 
-export function FaqAccordion({ faqs, entityName }: FaqAccordionProps) {
+export function FaqAccordion({ faqs, entityName, totalCount }: FaqAccordionProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
@@ -22,8 +23,13 @@ export function FaqAccordion({ faqs, entityName }: FaqAccordionProps) {
       <div className="mx-auto max-w-5xl px-6">
         <div className="mb-8">
           <h2 className="text-xl font-semibold text-neutral-900">
-              Frequently asked questions about {entityName}
-            </h2>
+            Frequently asked questions about {entityName}
+          </h2>
+          {totalCount != null && (
+            <p className="text-sm text-neutral-400 mt-1.5">
+              Answers derived from {totalCount} verified {totalCount === 1 ? "submission" : "submissions"} on {SITE_NAME}
+            </p>
+          )}
         </div>
         <div className="divide-y divide-neutral-200">
           {faqs.map((faq, i) => {
