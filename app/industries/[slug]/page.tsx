@@ -2,8 +2,10 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import Script from "next/script";
 import { ArrowRight, Lock } from "lucide-react";
 import { createClient, createStaticClient } from "@/lib/supabase/server";
+import { checkUserAccess } from "@/lib/gate";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { FaqAccordion } from "@/components/faq-accordion";
@@ -16,8 +18,6 @@ import {
   buildFaqJsonLd,
   fmt,
 } from "@/lib/seo";
-
-export const revalidate = 3600;
 
 const LEVEL_LABEL: Record<string, string> = {
   junior: "Junior", mid: "Mid", senior: "Senior", staff: "Staff", principal: "Principal",
@@ -92,7 +92,10 @@ export default async function IndustryPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const supabase = await createClient();
+  const [supabase, hasAccess] = await Promise.all([
+    createClient(),
+    checkUserAccess(),
+  ]);
 
   const { data: industry } = await supabase
     .from("industries")
@@ -165,15 +168,16 @@ export default async function IndustryPage({
       )
     : [];
 
-  const visibleRows = submissions.slice(0, 1);
-  const lockedCount = Math.max(0, submissions.length - 1);
+  const visibleRows = hasAccess ? submissions : submissions.slice(0, 1);
+  const lockedCount = hasAccess ? 0 : Math.max(0, submissions.length - 1);
   const year = new Date().getFullYear();
   const faqJsonLd = faqs.length ? buildFaqJsonLd(faqs) : null;
 
   return (
     <div className="min-h-screen bg-white text-neutral-900 flex flex-col">
       {faqJsonLd && (
-        <script
+        <Script
+          id="faq-schema"
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
         />

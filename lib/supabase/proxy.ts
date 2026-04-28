@@ -58,7 +58,8 @@ export async function updateSession(request: NextRequest) {
     pathname.startsWith("/submit") ||
     pathname.startsWith("/companies") ||
     pathname.startsWith("/roles") ||
-    pathname.startsWith("/industries");
+    pathname.startsWith("/industries") ||
+    pathname.startsWith("/layoffs");
 
   if (!isPublicPath && !user) {
     const url = request.nextUrl.clone();
