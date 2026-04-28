@@ -2,11 +2,15 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Lock } from "lucide-react";
+import Script from "next/script";
+import { ArrowRight } from "lucide-react";
 import { createClient, createStaticClient } from "@/lib/supabase/server";
+import { checkUserAccess } from "@/lib/gate";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { FaqAccordion } from "@/components/faq-accordion";
+import { SalaryTable } from "@/components/salary-table";
+import { processRawRow } from "@/lib/salary-helpers";
 import { SITE_NAME, SITE_URL } from "@/lib/brand";
 import {
   computeAggregates,
@@ -17,18 +21,6 @@ import {
   fmt,
 } from "@/lib/seo";
 
-export const revalidate = 3600;
-
-const LEVEL_LABEL: Record<string, string> = {
-  junior: "Junior", mid: "Mid", senior: "Senior", staff: "Staff", principal: "Principal",
-};
-const WORK_TYPE_LABEL: Record<string, string> = {
-  remote: "Remote", hybrid: "Hybrid", on_site: "On-site",
-};
-
-function getInitials(name: string) {
-  return name.split(/\s+/).map((w) => w[0]).join("").toUpperCase().slice(0, 2);
-}
 
 export async function generateStaticParams() {
   const supabase = createStaticClient();
@@ -77,7 +69,10 @@ export default async function RolePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const supabase = await createClient();
+  const [supabase, hasAccess] = await Promise.all([
+    createClient(),
+    checkUserAccess(),
+  ]);
 
   const { data: role } = await supabase
     .from("roles")
@@ -138,15 +133,19 @@ export default async function RolePage({
       return { ...c, slug: co?.slug ?? null, logoKey: co?.logo_r2_key ?? null };
     });
 
-  const visibleRows = submissions.slice(0, 1);
-  const lockedCount = Math.max(0, submissions.length - 1);
+  const visibleRows = hasAccess ? submissions : submissions.slice(0, 1);
+  const lockedCount = hasAccess ? 0 : Math.max(0, submissions.length - 1);
+  const processedRows = visibleRows.map((row) =>
+    processRawRow(row, process.env.NEXT_PUBLIC_R2_PUBLIC_URL ?? ""),
+  );
   const year = new Date().getFullYear();
   const faqJsonLd = faqs.length ? buildFaqJsonLd(faqs) : null;
 
   return (
     <div className="min-h-screen bg-white text-neutral-900 flex flex-col">
       {faqJsonLd && (
-        <script
+        <Script
+          id="faq-schema"
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
         />
@@ -183,116 +182,11 @@ export default async function RolePage({
         ) : (
           <>
             <p className="text-sm font-medium text-neutral-900 mb-4">Verified salaries</p>
-            <div className="border border-neutral-200 rounded-xl overflow-hidden">
-              <div className="overflow-x-auto">
-                <div className="min-w-[680px]">
-                  <div className="grid grid-cols-12 gap-4 px-5 py-2.5 border-b border-[#c8e83a]/60 bg-[#E4FF70]/80">
-                    {[
-                      { label: "Company", span: "col-span-4" },
-                      { label: "Level", span: "col-span-2" },
-                      { label: "Location", span: "col-span-2" },
-                      { label: "Work type", span: "col-span-2" },
-                      { label: "Monthly", span: "col-span-2 text-right" },
-                    ].map(({ label, span }) => (
-                      <div key={label} className={`${span} text-[11px] font-medium text-neutral-500 uppercase tracking-wider`}>
-                        {label}
-                      </div>
-                    ))}
-                  </div>
-
-                  {visibleRows.map((row, i) => {
-                    const co = Array.isArray(row.companies) ? row.companies[0] : row.companies;
-                    const logoUrl = co?.logo_r2_key
-                      ? `${process.env.NEXT_PUBLIC_R2_PUBLIC_URL}/${co.logo_r2_key}`
-                      : null;
-                    return (
-                      <div
-                        key={row.id}
-                        className={`grid grid-cols-12 gap-4 px-5 py-4 items-center hover:bg-neutral-50/60 transition-colors ${i < visibleRows.length - 1 || lockedCount > 0 ? "border-b border-neutral-100" : ""}`}
-                      >
-                        <div className="col-span-4 flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-md bg-neutral-100 flex items-center justify-center text-[10px] font-semibold text-neutral-500 flex-shrink-0 overflow-hidden">
-                            {logoUrl ? (
-                              <Image src={logoUrl} alt={co?.canonical_name ?? ""} width={32} height={32} className="w-full h-full object-contain p-0.5" />
-                            ) : (
-                              getInitials(co?.canonical_name ?? "?")
-                            )}
-                          </div>
-                          <div>
-                            {co?.slug ? (
-                              <Link href={`/companies/${co.slug}`} className="text-sm font-medium text-neutral-900 hover:underline">
-                                {co.canonical_name}
-                              </Link>
-                            ) : (
-                              <p className="text-sm font-medium text-neutral-900">{co?.canonical_name ?? "—"}</p>
-                            )}
-                            <p className="text-xs text-neutral-400 mt-0.5">{row.title}</p>
-                          </div>
-                        </div>
-                        <div className="col-span-2">
-                          <span className="text-xs px-1.5 py-0.5 rounded-md bg-neutral-100 text-neutral-600 font-medium">
-                            {LEVEL_LABEL[row.level] ?? row.level}
-                          </span>
-                        </div>
-                        <div className="col-span-2">
-                          <p className="text-sm text-neutral-700">{row.city}</p>
-                        </div>
-                        <div className="col-span-2">
-                          <p className="text-xs text-neutral-500">{WORK_TYPE_LABEL[row.work_type] ?? row.work_type}</p>
-                        </div>
-                        <div className="col-span-2 text-right">
-                          <p className="text-sm font-semibold text-neutral-900 tabular-nums">
-                            {row.salary_amount.toLocaleString("en-PK", { maximumFractionDigits: 0 })}
-                          </p>
-                          <p className="text-xs text-neutral-400">{row.currency}</p>
-                        </div>
-                      </div>
-                    );
-                  })}
-
-                  {lockedCount > 0 && (
-                    <div className="relative">
-                      {[...Array(Math.min(lockedCount, 5))].map((_, i) => (
-                        <div key={i} className="grid grid-cols-12 gap-4 px-5 py-5 items-center border-t border-neutral-100 select-none pointer-events-none opacity-40">
-                          <div className="col-span-4 flex gap-3 items-center">
-                            <div className="w-8 h-8 rounded-md bg-neutral-100 flex-shrink-0" />
-                            <div className="space-y-1.5">
-                              <div className="h-3 w-24 rounded bg-neutral-200" />
-                              <div className="h-2.5 w-16 rounded bg-neutral-100" />
-                            </div>
-                          </div>
-                          <div className="col-span-2"><div className="h-5 w-12 rounded bg-neutral-100" /></div>
-                          <div className="col-span-2"><div className="h-3 w-16 rounded bg-neutral-100" /></div>
-                          <div className="col-span-2"><div className="h-3 w-14 rounded bg-neutral-100" /></div>
-                          <div className="col-span-2 flex justify-end"><div className="h-3 w-20 rounded bg-neutral-100" /></div>
-                        </div>
-                      ))}
-                      <div className="bg-salary-glow absolute inset-0 flex items-center justify-center">
-                        <div className="flex flex-col items-center gap-4 text-center px-6 py-5 rounded-xl bg-white border border-neutral-200 shadow-sm max-w-xs">
-                          <div className="w-9 h-9 rounded-xl bg-neutral-100 flex items-center justify-center">
-                            <Lock className="w-4 h-4 text-neutral-600" />
-                          </div>
-                          <div>
-                            <p className="text-sm font-semibold text-neutral-900">
-                              {lockedCount} {lockedCount === 1 ? "salary" : "salaries"} locked
-                            </p>
-                            <p className="text-xs text-neutral-400 mt-1 leading-relaxed">
-                              Submit your salary to unlock everything for 1 year.
-                            </p>
-                          </div>
-                          <Link
-                            href="/submit"
-                            className="w-full flex items-center justify-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-sm font-semibold rounded-lg hover:bg-neutral-700 transition-colors"
-                          >
-                            Submit & unlock <ArrowRight className="w-3.5 h-3.5" />
-                          </Link>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
+            <SalaryTable
+              rows={processedRows}
+              lockedCount={lockedCount}
+              variant="role"
+            />
           </>
         )}
       </section>

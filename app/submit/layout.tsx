@@ -18,13 +18,21 @@ export default async function SubmitLayout({ children }: { children: React.React
     redirect("/auth/login?next=/submit");
   }
 
-  const { count } = await supabase
+  // Block users who already have an active (non-expired) approved submission.
+  // Expired users must be allowed through so they can resubmit to renew access.
+  const { data: activeApproval } = await supabase
     .from("salary_submissions")
-    .select("id", { count: "exact", head: true })
+    .select("expires_at")
     .eq("user_id", user.id)
-    .eq("status", "approved");
+    .eq("status", "approved")
+    .limit(1)
+    .maybeSingle();
 
-  if ((count ?? 0) > 0) {
+  const hasActiveAccess =
+    activeApproval !== null &&
+    (!activeApproval.expires_at || new Date(activeApproval.expires_at) >= new Date());
+
+  if (hasActiveAccess) {
     redirect("/");
   }
 
