@@ -276,8 +276,15 @@ export default function SubmitPage() {
                 {/* Step 1 */}
                 {step === 1 && (
                   <div>
-                    <h2 className="text-base font-medium mb-0.5">Upload your salary slip</h2>
-                    <p className="text-sm text-neutral-400 mb-5">Used only for verification. Stored securely, never displayed publicly.</p>
+                    <h2 className="text-base font-medium mb-0.5">Upload your document</h2>
+                    <p className="text-sm text-neutral-400 mb-4">Used only for verification. Stored securely, never displayed publicly.</p>
+                    <div className="flex flex-wrap gap-2 mb-5">
+                      {["Salary slip", "Offer letter", "Promotion letter"].map((label) => (
+                        <span key={label} className="inline-flex items-center gap-1 text-xs font-medium bg-neutral-100 text-neutral-600 rounded-full px-2.5 py-1">
+                          <CheckCircle2 className="w-3 h-3 text-emerald-400" />{label}
+                        </span>
+                      ))}
+                    </div>
                     {!file ? (
                       <div
                         onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
@@ -305,9 +312,7 @@ export default function SubmitPage() {
                         </button>
                       </div>
                     )}
-                    <p className="text-xs text-neutral-400 mt-4 leading-relaxed">
-                      Your slip is encrypted at rest and only accessible to our admin team. It is never shown on the platform.
-                    </p>
+  
                   </div>
                 )}
 

@@ -27,7 +27,7 @@ type SalaryTableProps = {
 
 function LockedModal({ lockedCount }: { lockedCount: number }) {
   return (
-    <div className="flex flex-col items-center gap-4 text-center px-6 py-5 rounded-xl bg-white border border-neutral-200 shadow-sm max-w-xs w-[calc(100%-2rem)]">
+    <div className="flex flex-col items-center gap-4 text-center px-6 py-5 bg-white border border-neutral-200 shadow-sm max-w-xs w-[calc(100%-2rem)]">
       <div className="w-9 h-9 rounded-xl bg-neutral-100 flex items-center justify-center">
         <Lock className="w-4 h-4 text-neutral-600" />
       </div>
@@ -75,7 +75,7 @@ function DesktopTable({ rows, lockedCount, variant, showAlerts }: {
       ];
 
   return (
-    <div className="hidden sm:block border border-neutral-200 rounded-xl overflow-hidden">
+    <div className="hidden sm:block border border-neutral-200 overflow-hidden">
       <div className="overflow-x-auto">
         <div className="min-w-[640px]">
 
@@ -455,7 +455,7 @@ function MobileTable({ rows, lockedCount, variant }: {
       ];
 
   return (
-    <div className="sm:hidden border border-neutral-200 rounded-xl overflow-hidden relative">
+    <div className="sm:hidden border border-neutral-200 overflow-hidden relative">
       <div className="overflow-x-auto">
         <table className="border-collapse">
           <tbody>
