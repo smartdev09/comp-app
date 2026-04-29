@@ -128,8 +128,7 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
     const offscreen = document.createElement("canvas");
     offscreen.width = viewport.width;
     offscreen.height = viewport.height;
-    const ctx = offscreen.getContext("2d")!;
-    await page.render({ canvasContext: ctx, viewport }).promise;
+    await page.render({ canvas: offscreen, viewport }).promise;
     const img = new Image();
     img.src = offscreen.toDataURL("image/png");
     await new Promise<void>((res) => { img.onload = () => res(); });
