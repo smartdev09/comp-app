@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, Upload, CheckCircle2, Briefcase, TrendingUp, DollarSign, X, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Upload, CheckCircle2, Briefcase, TrendingUp, DollarSign, X, Loader2, ShieldCheck, AlertTriangle } from "lucide-react";
 import { SiteFooter } from "@/components/site-footer";
+import { SlipRedactor } from "@/components/slip-redactor";
 import { createClient } from "@/lib/supabase/client";
 import { trackEvent } from "@/lib/analytics";
 import { SITE_NAME } from "@/lib/brand";
@@ -55,6 +56,8 @@ export default function SubmitPage() {
   const [file, setFile] = useState<File | null>(null);
   const [slipR2Key, setSlipR2Key] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [pendingFile, setPendingFile] = useState<File | null>(null); // file awaiting redaction
+  const [redacted, setRedacted] = useState<boolean | null>(null); // null = not yet decided
 
   // Step 2
   const [companyName, setCompanyName] = useState("");
@@ -96,8 +99,27 @@ export default function SubmitPage() {
   const pillIdle = "border-neutral-200 text-neutral-500 hover:border-neutral-400 bg-white";
 
   function handleFile(f: File) {
-    setFile(f);
-    setSlipR2Key(null); // reset if re-selecting
+    // Open redaction editor instead of directly setting file
+    setPendingFile(f);
+    setFile(null);
+    setSlipR2Key(null);
+    setRedacted(null);
+  }
+
+  function handleRedactionDone(redactedFile: File) {
+    setFile(redactedFile);
+    setRedacted(true);
+    setPendingFile(null);
+  }
+
+  function handleRedactionSkip() {
+    setFile(pendingFile);
+    setRedacted(false);
+    setPendingFile(null);
+  }
+
+  function handleRedactionClose() {
+    setPendingFile(null);
   }
 
   async function uploadSlip(): Promise<string | null> {
@@ -301,16 +323,35 @@ export default function SubmitPage() {
                         <p className="text-xs text-neutral-400 mt-1">or click to browse — PDF, JPG, PNG up to 5MB</p>
                       </div>
                     ) : (
-                      <div className="flex items-center gap-3 p-4 rounded-xl border border-neutral-200 bg-neutral-50">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-neutral-900 truncate">{file.name}</p>
-                          <p className="text-xs text-neutral-400">{slipR2Key ? "Uploaded · awaiting admin review" : "Ready to upload"}</p>
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-3 p-4 rounded-xl border border-neutral-200 bg-neutral-50">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium text-neutral-900 truncate">{file.name}</p>
+                            <p className="text-xs text-neutral-400">{slipR2Key ? "Uploaded · awaiting admin review" : "Ready to upload"}</p>
+                          </div>
+                         
+                          <button onClick={() => { setFile(null); setSlipR2Key(null); setRedacted(null); }} className="text-neutral-400 hover:text-neutral-600 transition-colors">
+                            <X className="w-4 h-4" />
+                          </button>
                         </div>
-                        <button onClick={() => { setFile(null); setSlipR2Key(null); }} className="text-neutral-400 hover:text-neutral-600 transition-colors">
-                          <X className="w-4 h-4" />
+                        <button
+                          onClick={() => setPendingFile(file)}
+                          className="w-full text-xs text-neutral-500 hover:text-neutral-800 transition-colors py-1"
+                        >
+                          Re-open redaction editor
                         </button>
                       </div>
+                    )}
+
+                    {/* Redactor modal */}
+                    {pendingFile && (
+                      <SlipRedactor
+                        file={pendingFile}
+                        onDone={handleRedactionDone}
+                        onSkip={handleRedactionSkip}
+                        onClose={handleRedactionClose}
+                      />
                     )}
   
                   </div>
