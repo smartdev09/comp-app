@@ -54,6 +54,7 @@ export default function SubmitPage() {
 
   // Step 1 — file upload
   const [file, setFile] = useState<File | null>(null);
+  const [originalFile, setOriginalFile] = useState<File | null>(null); // never replaced with redacted output
   const [slipR2Key, setSlipR2Key] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [pendingFile, setPendingFile] = useState<File | null>(null); // file awaiting redaction
@@ -100,6 +101,7 @@ export default function SubmitPage() {
 
   function handleFile(f: File) {
     // Open redaction editor instead of directly setting file
+    setOriginalFile(f);
     setPendingFile(f);
     setFile(null);
     setSlipR2Key(null);
@@ -330,13 +332,22 @@ export default function SubmitPage() {
                             <p className="text-sm font-medium text-neutral-900 truncate">{file.name}</p>
                             <p className="text-xs text-neutral-400">{slipR2Key ? "Uploaded · awaiting admin review" : "Ready to upload"}</p>
                           </div>
-                         
-                          <button onClick={() => { setFile(null); setSlipR2Key(null); setRedacted(null); }} className="text-neutral-400 hover:text-neutral-600 transition-colors">
+                          {redacted === true && (
+                            <span className="flex items-center gap-1 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5 flex-shrink-0">
+                              <ShieldCheck className="w-3 h-3" /> Redacted
+                            </span>
+                          )}
+                          {redacted === false && (
+                            <span className="flex items-center gap-1 text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5 flex-shrink-0">
+                              <AlertTriangle className="w-3 h-3" /> No redaction
+                            </span>
+                          )}
+                          <button onClick={() => { setFile(null); setOriginalFile(null); setSlipR2Key(null); setRedacted(null); }} className="text-neutral-400 hover:text-neutral-600 transition-colors">
                             <X className="w-4 h-4" />
                           </button>
                         </div>
                         <button
-                          onClick={() => setPendingFile(file)}
+                          onClick={() => setPendingFile(originalFile)}
                           className="w-full text-xs text-neutral-500 hover:text-neutral-800 transition-colors py-1"
                         >
                           Re-open redaction editor

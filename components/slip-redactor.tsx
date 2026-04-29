@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import { X, Undo2, Trash2, ChevronLeft, ChevronRight, Loader2, ZoomIn, ZoomOut } from "lucide-react";
+import { X, Undo2, Trash2, ChevronLeft, ChevronRight, Loader2, ZoomIn, ZoomOut, Pencil, Hand } from "lucide-react";
 
 interface Props {
   file: File;
@@ -34,6 +34,7 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
   const pdfDocRef = useRef<import("pdfjs-dist").PDFDocumentProxy | null>(null);
 
   // Drawing state
+  const [mode, setMode] = useState<"draw" | "pan">("draw");
   const [brushSize, setBrushSize] = useState<BrushSize>("M");
   const drawing = useRef(false);
   const startPos = useRef<{ x: number; y: number } | null>(null);
@@ -85,7 +86,7 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
       const url = URL.createObjectURL(file);
       const img = new Image();
       img.src = url;
-      await new Promise<void>((res) => { img.onload = () => res(); });
+      await new Promise<void>((res, rej) => { img.onload = () => res(); img.onerror = () => rej(new Error("Image failed to load")); });
       if (cancelled) { URL.revokeObjectURL(url); return; }
       pageImages.current = [img];
       pageRects.current = [[]];
@@ -93,6 +94,7 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
       setCurrentPage(0);
       applyImageToCanvas(img, 0);
       setLoadingPage(false);
+      setCanvasTrigger((n) => n + 1);
     }
 
     async function loadPdf() {
@@ -110,6 +112,7 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
       setCurrentPage(0);
       await renderPdfPage(pdf, 0);
       setLoadingPage(false);
+      setCanvasTrigger((n) => n + 1);
     }
 
     if (isPdf) loadPdf(); else loadImage();
@@ -135,6 +138,7 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
     pageImages.current[pageIdx] = img;
     applyImageToCanvas(img, pageIdx);
     setLoadingPage(false);
+    setCanvasTrigger((n) => n + 1);
   }
 
   function applyImageToCanvas(img: HTMLImageElement, pageIdx: number) {
@@ -150,8 +154,12 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
     }
   }
 
-  // Redraw whenever page or rects change
-  useEffect(() => { redrawCanvas(); }, [currentPage, redrawCanvas]);
+  // canvasTrigger is bumped after async loads finish so the canvas always
+  // gets a draw pass even if canvasRef.current was null mid-async.
+  const [canvasTrigger, setCanvasTrigger] = useState(0);
+
+  // Redraw whenever page, trigger, or rects change
+  useEffect(() => { redrawCanvas(); }, [currentPage, redrawCanvas, canvasTrigger]);
 
   // ── Page navigation ──────────────────────────────────────────────────────
 
@@ -167,15 +175,15 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
 
   // ── Drawing events ───────────────────────────────────────────────────────
 
-  function onPointerDown(e: React.MouseEvent | React.TouchEvent) {
-    if ("touches" in e) e.preventDefault();
+  // Mouse handlers (React synthetic events are fine for mouse)
+  function onMouseDown(e: React.MouseEvent) {
+    if (mode === "pan") return;
     drawing.current = true;
     startPos.current = getCanvasCoords(e);
   }
 
-  function onPointerMove(e: React.MouseEvent | React.TouchEvent) {
-    if (!drawing.current || !startPos.current) return;
-    if ("touches" in e) e.preventDefault();
+  function onMouseMove(e: React.MouseEvent) {
+    if (mode === "pan" || !drawing.current || !startPos.current) return;
     const cur = getCanvasCoords(e);
     const minBrush = BRUSH_PX[brushSize];
     liveRect.current = {
@@ -187,9 +195,8 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
     redrawCanvas();
   }
 
-  function onPointerUp(e: React.MouseEvent | React.TouchEvent) {
-    if (!drawing.current || !startPos.current) return;
-    if ("touches" in e) e.preventDefault();
+  function onMouseUp() {
+    if (mode === "pan" || !drawing.current || !startPos.current) return;
     drawing.current = false;
     if (liveRect.current) {
       pageRects.current[currentPage] = [...(pageRects.current[currentPage] ?? []), liveRect.current];
@@ -198,6 +205,70 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
     }
     startPos.current = null;
   }
+
+  // Touch handlers — attached via useEffect with { passive: false } so
+  // preventDefault() actually works and scroll is suppressed while drawing.
+  const modeRef = useRef(mode);
+  useEffect(() => { modeRef.current = mode; }, [mode]);
+
+  const brushSizeRef = useRef(brushSize);
+  useEffect(() => { brushSizeRef.current = brushSize; }, [brushSize]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    function handleTouchStart(e: TouchEvent) {
+      if (modeRef.current === "pan") return;
+      e.preventDefault();
+      drawing.current = true;
+      const rect = canvas!.getBoundingClientRect();
+      const scaleX = canvas!.width / rect.width;
+      const scaleY = canvas!.height / rect.height;
+      const t = e.touches[0];
+      startPos.current = { x: (t.clientX - rect.left) * scaleX, y: (t.clientY - rect.top) * scaleY };
+    }
+
+    function handleTouchMove(e: TouchEvent) {
+      if (modeRef.current === "pan" || !drawing.current || !startPos.current) return;
+      e.preventDefault();
+      const rect = canvas!.getBoundingClientRect();
+      const scaleX = canvas!.width / rect.width;
+      const scaleY = canvas!.height / rect.height;
+      const t = e.touches[0];
+      const cur = { x: (t.clientX - rect.left) * scaleX, y: (t.clientY - rect.top) * scaleY };
+      const minBrush = BRUSH_PX[brushSizeRef.current];
+      liveRect.current = {
+        x: Math.min(startPos.current.x, cur.x),
+        y: Math.min(startPos.current.y, cur.y),
+        w: Math.max(Math.abs(cur.x - startPos.current.x), minBrush),
+        h: Math.max(Math.abs(cur.y - startPos.current.y), minBrush),
+      };
+      redrawCanvas();
+    }
+
+    function handleTouchEnd(e: TouchEvent) {
+      if (modeRef.current === "pan" || !drawing.current || !startPos.current) return;
+      e.preventDefault();
+      drawing.current = false;
+      if (liveRect.current) {
+        pageRects.current[currentPage] = [...(pageRects.current[currentPage] ?? []), liveRect.current];
+        liveRect.current = null;
+        redrawCanvas();
+      }
+      startPos.current = null;
+    }
+
+    canvas.addEventListener("touchstart", handleTouchStart, { passive: false });
+    canvas.addEventListener("touchmove", handleTouchMove, { passive: false });
+    canvas.addEventListener("touchend", handleTouchEnd, { passive: false });
+    return () => {
+      canvas.removeEventListener("touchstart", handleTouchStart);
+      canvas.removeEventListener("touchmove", handleTouchMove);
+      canvas.removeEventListener("touchend", handleTouchEnd);
+    };
+  // currentPage is a dep because handleTouchEnd writes to pageRects.current[currentPage]
+  }, [currentPage, redrawCanvas]);
 
   function handleUndo() {
     const rects = pageRects.current[currentPage];
@@ -266,39 +337,8 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
   const zoomIn = () => setZoom((z) => Math.min(z + 0.25, 3));
   const zoomOut = () => setZoom((z) => Math.max(z - 0.25, 0.5));
 
-  // ── Thumbnail bar (desktop) ──────────────────────────────────────────────
-
-  const ThumbnailBar = () => (
-    <div className="hidden md:flex gap-2 overflow-x-auto pb-1 px-1 scrollbar-thin">
-      {Array.from({ length: totalPages }, (_, i) => (
-        <button
-          key={i}
-          onClick={() => goToPage(i)}
-          className={`flex-shrink-0 w-14 h-20 rounded border-2 overflow-hidden transition-all ${
-            i === currentPage ? "border-neutral-900 shadow-sm" : "border-neutral-200 opacity-60 hover:opacity-100"
-          }`}
-          title={`Page ${i + 1}`}
-        >
-          {pageImages.current[i] ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={pageImages.current[i].src}
-              alt={`Page ${i + 1}`}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="w-full h-full bg-neutral-100 flex items-center justify-center text-[10px] text-neutral-400">
-              {i + 1}
-            </div>
-          )}
-        </button>
-      ))}
-    </div>
-  );
-
   // ── Render ───────────────────────────────────────────────────────────────
 
-  const hasRedactions = pageRects.current.some((p) => p.length > 0);
   const currentPageHasRedactions = (pageRects.current[currentPage]?.length ?? 0) > 0;
 
   return (
@@ -417,25 +457,42 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
             ref={canvasRef}
             className="rounded shadow-2xl max-w-none"
             style={{
-              cursor: "crosshair",
+              cursor: mode === "pan" ? "grab" : "crosshair",
               transform: `scale(${zoom})`,
               transformOrigin: "top center",
-              touchAction: "none",
+              touchAction: mode === "pan" ? "auto" : "none",
               display: loadingPage ? "none" : "block",
             }}
-            onMouseDown={onPointerDown}
-            onMouseMove={onPointerMove}
-            onMouseUp={onPointerUp}
-            onMouseLeave={onPointerUp}
-            onTouchStart={onPointerDown}
-            onTouchMove={onPointerMove}
-            onTouchEnd={onPointerUp}
+            onMouseDown={onMouseDown}
+            onMouseMove={onMouseMove}
+            onMouseUp={onMouseUp}
+            onMouseLeave={onMouseUp}
           />
         </div>
       </div>
 
       {/* Footer: page nav + action buttons */}
-      <div className="flex-shrink-0 bg-white border-t border-neutral-200 px-4 py-3 flex items-center gap-3">
+      <div className="flex-shrink-0 bg-white border-t border-neutral-200 px-4 py-3 flex items-center gap-3 flex-wrap sm:flex-nowrap">
+        {/* Draw / Pan toggle — mobile only */}
+        <div className="flex items-center gap-1 bg-neutral-100 rounded-lg p-0.5 md:hidden">
+          <button
+            onClick={() => setMode("draw")}
+            className={`flex items-center gap-1.5 px-2.5 h-7 text-xs font-semibold rounded-md transition-all ${
+              mode === "draw" ? "bg-neutral-900 text-white shadow-sm" : "text-neutral-500"
+            }`}
+          >
+            <Pencil className="w-3 h-3" /> Draw
+          </button>
+          <button
+            onClick={() => setMode("pan")}
+            className={`flex items-center gap-1.5 px-2.5 h-7 text-xs font-semibold rounded-md transition-all ${
+              mode === "pan" ? "bg-neutral-900 text-white shadow-sm" : "text-neutral-500"
+            }`}
+          >
+            <Hand className="w-3 h-3" /> Pan
+          </button>
+        </div>
+
         {/* Page navigation */}
         {totalPages > 1 ? (
           <div className="flex items-center gap-2">
