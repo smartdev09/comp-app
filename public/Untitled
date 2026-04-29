@@ -1,0 +1,31 @@
+npm run build
+
+> build
+> next build
+
+⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of /Users/usmansiddique/Code/package-lock.json as the root directory.
+ To silence this warning, set `turbopack.root` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack#root-directory for more information.
+ Detected additional lockfiles: 
+   * /Users/usmansiddique/Code/comp-data/package-lock.json
+
+▲ Next.js 16.2.4 (Turbopack)
+- Environments: .env.local
+
+  Creating an optimized production build ...
+(node:88493) Warning: To load an ES module, set "type": "module" in the package.json or use the .mjs extension.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✓ Compiled successfully in 3.9s
+  Running TypeScript  ..Failed to type check.
+
+./components/slip-redactor.tsx:132:23
+Type error: Argument of type '{ canvasContext: CanvasRenderingContext2D; viewport: PageViewport; }' is not assignable to parameter of type 'RenderParameters'.
+  Property 'canvas' is missing in type '{ canvasContext: CanvasRenderingContext2D; viewport: PageViewport; }' but required in type 'RenderParameters'.
+
+  130 |     offscreen.height = viewport.height;
+  131 |     const ctx = offscreen.getContext("2d")!;
+> 132 |     await page.render({ canvasContext: ctx, viewport }).promise;
+      |                       ^
+  133 |     const img = new Image();
+  134 |     img.src = offscreen.toDataURL("image/png");
