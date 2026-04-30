@@ -26,6 +26,8 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
   const [exporting, setExporting] = useState(false);
   const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
 
+  const [loadError, setLoadError] = useState<string | null>(null);
+
   // Per-page undo stacks (array of rect arrays snapshots)
   const pageRects = useRef<Rect[][]>([[]]); // pageRects.current[pageIndex] = rect[]
 
@@ -80,39 +82,59 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
 
   useEffect(() => {
     let cancelled = false;
+    setLoadError(null);
 
     async function loadImage() {
       setLoadingPage(true);
       const url = URL.createObjectURL(file);
-      const img = new Image();
-      img.src = url;
-      await new Promise<void>((res, rej) => { img.onload = () => res(); img.onerror = () => rej(new Error("Image failed to load")); });
-      if (cancelled) { URL.revokeObjectURL(url); return; }
-      pageImages.current = [img];
-      pageRects.current = [[]];
-      setTotalPages(1);
-      setCurrentPage(0);
-      applyImageToCanvas(img, 0);
-      setLoadingPage(false);
-      setCanvasTrigger((n) => n + 1);
+      try {
+        const img = new Image();
+        // Set handlers BEFORE src to avoid a cache-hit race condition
+        await new Promise<void>((res, rej) => {
+          img.onload = () => res();
+          img.onerror = () => rej(new Error(
+            file.name.toLowerCase().endsWith(".heic") || file.name.toLowerCase().endsWith(".heif")
+              ? "HEIC/HEIF images are not supported. Please convert to JPG or PNG first."
+              : "Could not load image. Please try a JPG, PNG, or PDF file."
+          ));
+          img.src = url;
+        });
+        if (cancelled) return;
+        pageImages.current = [img];
+        pageRects.current = [[]];
+        setTotalPages(1);
+        setCurrentPage(0);
+        applyImageToCanvas(img, 0);
+        setCanvasTrigger((n) => n + 1);
+      } catch (err) {
+        if (!cancelled) setLoadError(err instanceof Error ? err.message : "Failed to load file.");
+      } finally {
+        URL.revokeObjectURL(url);
+        if (!cancelled) setLoadingPage(false);
+      }
     }
 
     async function loadPdf() {
       setLoadingPage(true);
-      const { getDocument, GlobalWorkerOptions } = await import("pdfjs-dist");
-      GlobalWorkerOptions.workerSrc = `/pdf.worker.min.mjs`;
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await getDocument({ data: arrayBuffer }).promise;
-      if (cancelled) return;
-      pdfDocRef.current = pdf;
-      const n = pdf.numPages;
-      pageImages.current = new Array(n).fill(null);
-      pageRects.current = Array.from({ length: n }, () => []);
-      setTotalPages(n);
-      setCurrentPage(0);
-      await renderPdfPage(pdf, 0);
-      setLoadingPage(false);
-      setCanvasTrigger((n) => n + 1);
+      try {
+        const { getDocument, GlobalWorkerOptions } = await import("pdfjs-dist");
+        GlobalWorkerOptions.workerSrc = `/pdf.worker.min.mjs`;
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await getDocument({ data: arrayBuffer }).promise;
+        if (cancelled) return;
+        pdfDocRef.current = pdf;
+        const n = pdf.numPages;
+        pageImages.current = new Array(n).fill(null);
+        pageRects.current = Array.from({ length: n }, () => []);
+        setTotalPages(n);
+        setCurrentPage(0);
+        await renderPdfPage(pdf, 0);
+        setCanvasTrigger((n) => n + 1);
+      } catch (err) {
+        if (!cancelled) setLoadError(err instanceof Error ? err.message : "Failed to load PDF.");
+      } finally {
+        if (!cancelled) setLoadingPage(false);
+      }
     }
 
     if (isPdf) loadPdf(); else loadImage();
@@ -126,19 +148,27 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
       return;
     }
     setLoadingPage(true);
-    const page = await pdf.getPage(pageIdx + 1);
-    const viewport = page.getViewport({ scale: 2 });
-    const offscreen = document.createElement("canvas");
-    offscreen.width = viewport.width;
-    offscreen.height = viewport.height;
-    await page.render({ canvas: offscreen, viewport }).promise;
-    const img = new Image();
-    img.src = offscreen.toDataURL("image/png");
-    await new Promise<void>((res) => { img.onload = () => res(); });
-    pageImages.current[pageIdx] = img;
-    applyImageToCanvas(img, pageIdx);
-    setLoadingPage(false);
-    setCanvasTrigger((n) => n + 1);
+    try {
+      const page = await pdf.getPage(pageIdx + 1);
+      const viewport = page.getViewport({ scale: 2 });
+      const offscreen = document.createElement("canvas");
+      offscreen.width = viewport.width;
+      offscreen.height = viewport.height;
+      await page.render({ canvas: offscreen, viewport }).promise;
+      const img = new Image();
+      await new Promise<void>((res, rej) => {
+        img.onload = () => res();
+        img.onerror = () => rej(new Error(`Failed to render page ${pageIdx + 1}`));
+        img.src = offscreen.toDataURL("image/png");
+      });
+      pageImages.current[pageIdx] = img;
+      applyImageToCanvas(img, pageIdx);
+      setCanvasTrigger((n) => n + 1);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : `Failed to render page ${pageIdx + 1}.`);
+    } finally {
+      setLoadingPage(false);
+    }
   }
 
   function applyImageToCanvas(img: HTMLImageElement, pageIdx: number) {
@@ -446,11 +476,25 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
         {/* Canvas area */}
         <div
           ref={containerRef}
-          className="flex-1 overflow-auto bg-neutral-900 flex items-start justify-center p-4"
+          className="flex-1 overflow-auto bg-neutral-900 flex items-start justify-center p-4 relative"
         >
-          {loadingPage && (
+          {loadingPage && !loadError && (
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <Loader2 className="w-6 h-6 text-neutral-400 animate-spin" />
+            </div>
+          )}
+          {loadError && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center">
+              <div className="w-10 h-10 rounded-full bg-red-500/20 flex items-center justify-center">
+                <X className="w-5 h-5 text-red-400" />
+              </div>
+              <p className="text-sm font-medium text-white">{loadError}</p>
+              <button
+                onClick={onSkip}
+                className="text-xs text-neutral-400 underline underline-offset-2 hover:text-white transition-colors"
+              >
+                Skip redaction and continue anyway
+              </button>
             </div>
           )}
           <canvas
