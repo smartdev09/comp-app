@@ -45,6 +45,14 @@ type Layoff = {
 
 const LAYOFFS: Layoff[] = [
   {
+    company: "Eworx International",
+    date: "Feb 27, 2026",
+    percent: "100%",
+    industry: "Services",
+    source: null,
+    notes: "Due of losing key projects, resulting in lack of funds to sustain employees.",
+  },
+  {
     company: "Sadapay",
     date: "Jul 12, 2024",
     percent: "30%",
