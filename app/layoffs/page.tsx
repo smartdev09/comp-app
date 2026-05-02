@@ -47,9 +47,9 @@ const LAYOFFS: Layoff[] = [
   {
     company: "Eworx International",
     date: "Feb 27, 2026",
-    percent: "100%",
+    percent: "40%",
     industry: "Services",
-    source: null,
+    source: "Anonymous and verified",
     notes: "Due of losing key projects, resulting in lack of funds to sustain employees.",
   },
   {
