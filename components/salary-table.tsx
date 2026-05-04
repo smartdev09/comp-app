@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Lock, ArrowRight, Maximize2 } from "lucide-react";
 import { AddAlertButton } from "@/components/add-alert-button";
+import { PaywallTracker } from "@/components/paywall-tracker";
 import {
   type ProcessedRow,
   type SalaryTableVariant,
@@ -28,6 +29,7 @@ type SalaryTableProps = {
 function LockedModal({ lockedCount }: { lockedCount: number }) {
   return (
     <div className="flex flex-col items-center gap-4 text-center px-6 py-5 bg-white border border-neutral-200 shadow-sm max-w-xs w-[calc(100%-2rem)]">
+      <PaywallTracker lockedCount={lockedCount} />
       <div className="w-9 h-9 rounded-xl bg-neutral-100 flex items-center justify-center">
         <Lock className="w-4 h-4 text-neutral-600" />
       </div>
