@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowLeft } from "lucide-react";
 import { SITE_NAME } from "@/lib/brand";
+import { AuthErrorTracker } from "@/components/auth-error-tracker";
 
 async function ErrorContent({
   searchParams,
@@ -33,6 +34,9 @@ export default function Page({
 
       <div className="flex-1 flex items-center justify-center px-6 py-16">
         <div className="w-full max-w-sm border border-neutral-200 rounded-xl p-6 bg-white shadow-sm">
+          <Suspense fallback={null}>
+            <AuthErrorTracker searchParams={searchParams} />
+          </Suspense>
           <h1 className="text-lg font-semibold text-neutral-900 mb-2">Something went wrong</h1>
           <Suspense fallback={<p className="text-sm text-neutral-400">Loading…</p>}>
             <ErrorContent searchParams={searchParams} />

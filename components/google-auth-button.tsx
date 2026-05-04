@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { useState } from "react";
+import posthog from "posthog-js";
 
 export function GoogleAuthButton({
   className,
@@ -16,6 +17,7 @@ export function GoogleAuthButton({
     const supabase = createClient();
     setIsLoading(true);
     setError(null);
+    posthog.capture("signin_attempted", { provider: "google", next: next ?? "/" });
     const callbackUrl = next
       ? `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`
       : `${window.location.origin}/auth/callback`;
@@ -25,8 +27,12 @@ export function GoogleAuthButton({
         options: { redirectTo: callbackUrl },
       });
       if (error) throw error;
+      // send_instantly flushes before the browser navigates away to Google
+      posthog.capture("signin_oauth_redirect", { provider: "google" }, { send_instantly: true });
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "An error occurred");
+      const message = error instanceof Error ? error.message : "An error occurred";
+      posthog.capture("signin_failed", { provider: "google", error: message });
+      setError(message);
       setIsLoading(false);
     }
   };

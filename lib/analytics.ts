@@ -1,3 +1,5 @@
+import posthog from "posthog-js";
+
 declare global {
   interface Window {
     gtag: (
@@ -14,6 +16,11 @@ export function trackEvent(
   eventName: string,
   params?: Record<string, string | number | boolean>
 ) {
-  if (typeof window === "undefined" || typeof window.gtag !== "function") return;
-  window.gtag("event", eventName, params);
+  if (typeof window === "undefined") return;
+  // PostHog
+  posthog.capture(eventName, params);
+  // Google Analytics (kept for continuity)
+  if (typeof window.gtag === "function") {
+    window.gtag("event", eventName, params);
+  }
 }

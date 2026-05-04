@@ -3,6 +3,7 @@ import { Bricolage_Grotesque } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { GoogleAnalytics } from "@/components/google-analytics";
 import { ScrollTracker } from "@/components/scroll-tracker";
+import { PostHogIdentify } from "@/components/posthog-identify";
 import { SITE_NAME, SITE_DESCRIPTION, SITE_URL } from "@/lib/brand";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
@@ -56,6 +57,7 @@ export default function RootLayout({
       <body className={`${bricolage.variable} font-[family-name:var(--font-bricolage)] antialiased`}>
         <GoogleAnalytics />
         <ScrollTracker />
+        <PostHogIdentify />
         <ThemeProvider
           attribute="class"
           defaultTheme="light"
