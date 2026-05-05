@@ -126,9 +126,21 @@ export default async function CompaniesPage() {
                   ) : (
                     <p className="text-xs text-neutral-300 mt-0.5">No submissions yet</p>
                   )}
+                  {currencies.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mt-1.5 sm:hidden">
+                      {currencies.map((cur) => {
+                        const range = rangeMap.get(`${c.id}:${cur}`)!;
+                        return (
+                          <span key={cur} className="text-xs font-semibold text-neutral-900 bg-[#E4FF70] px-2.5 py-0.5 rounded-full tabular-nums whitespace-nowrap">
+                            {fmt(range.min, cur)} – {fmt(range.max, cur)}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
                 {currencies.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 flex-shrink-0">
+                  <div className="hidden sm:flex flex-wrap gap-1.5 flex-shrink-0">
                     {currencies.map((cur) => {
                       const range = rangeMap.get(`${c.id}:${cur}`)!;
                       return (
