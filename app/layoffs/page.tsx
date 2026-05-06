@@ -45,6 +45,14 @@ type Layoff = {
 
 const LAYOFFS: Layoff[] = [
   {
+    company: "Careem",
+    date: "May, 2026",
+    percent: "NULL",
+    industry: "Logistics",
+    source: "https://en.dailypakistan.com.pk/05-May-2026/careem-layoffs-intensify-after-exit-from-ride-hailing-services-in-pakistan",
+    notes: "",
+  },
+  {
     company: "Eworx International",
     date: "Feb 27, 2026",
     percent: "40%",
