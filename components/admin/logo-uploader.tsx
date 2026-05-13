@@ -12,7 +12,7 @@ export function LogoUploader({ companyId, hasLogo }: { companyId: string; hasLog
 
   async function handleFile(file: File) {
     if (!file.name.endsWith(".svg")) {
-      alert("SVG files only");
+      alert("svg files only");
       return;
     }
     setUploading(true);
@@ -46,10 +46,10 @@ export function LogoUploader({ companyId, hasLogo }: { companyId: string; hasLog
         className="flex items-center gap-1.5 text-xs text-neutral-500 hover:text-neutral-900 transition-colors disabled:opacity-50"
       >
         {uploading
-          ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Uploading…</>
+          ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> uploading…</>
           : done
-          ? <><CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> Replace logo</>
-          : <><Upload className="w-3.5 h-3.5" /> Upload SVG</>}
+          ? <><CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> replace logo</>
+          : <><Upload className="w-3.5 h-3.5" /> upload svg</>}
       </button>
     </>
   );

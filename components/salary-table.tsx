@@ -38,14 +38,14 @@ function LockedModal({ lockedCount }: { lockedCount: number }) {
           {lockedCount} {lockedCount === 1 ? "salary" : "salaries"} locked
         </p>
         <p className="text-xs text-neutral-400 mt-1 leading-relaxed">
-          Submit your salary to unlock everything for 1 year.
+          submit your salary to unlock everything for 1 year.
         </p>
       </div>
       <Link
         href="/submit"
         className="w-full flex items-center justify-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-sm font-semibold rounded-lg hover:bg-neutral-700 transition-colors"
       >
-        Submit &amp; unlock <ArrowRight className="w-3.5 h-3.5" />
+        submit &amp; unlock <ArrowRight className="w-3.5 h-3.5" />
       </Link>
     </div>
   );
@@ -63,17 +63,17 @@ function DesktopTable({ rows, lockedCount, variant, showAlerts }: {
 
   const headers = isCompany
     ? [
-        { label: "Role & Level", span: "col-span-4" },
-        { label: "Location",     span: "col-span-3" },
-        { label: "Work type",    span: "col-span-2" },
-        { label: "Monthly",      span: "col-span-3 text-right" },
+        { label: "role & level", span: "col-span-4" },
+        { label: "location",     span: "col-span-3" },
+        { label: "work type",    span: "col-span-2" },
+        { label: "monthly",      span: "col-span-3 text-right" },
       ]
     : [
-        { label: variant === "role" ? "Company" : "Company & Role", span: "col-span-4" },
-        { label: "Level",    span: "col-span-2" },
-        { label: "Location", span: "col-span-2" },
-        { label: variant === "role" ? "Work type" : "Type", span: "col-span-2" },
-        { label: "Monthly",  span: "col-span-2 text-right" },
+        { label: variant === "role" ? "company" : "company & role", span: "col-span-4" },
+        { label: "level",    span: "col-span-2" },
+        { label: "location", span: "col-span-2" },
+        { label: variant === "role" ? "work type" : "type", span: "col-span-2" },
+        { label: "monthly",  span: "col-span-2 text-right" },
       ];
 
   return (
@@ -84,7 +84,7 @@ function DesktopTable({ rows, lockedCount, variant, showAlerts }: {
           {/* Header */}
           <div className="grid grid-cols-12 gap-4 px-5 py-2.5 border-b border-[#c8e83a]/60 bg-[#E4FF70]/80">
             {headers.map(({ label, span }) => (
-              <div key={label} className={`${span} text-[11px] font-medium text-neutral-500 uppercase tracking-wider`}>
+              <div key={label} className={`${span} text-[11px] font-medium text-neutral-500 tracking-wider`}>
                 {label}
               </div>
             ))}
@@ -284,7 +284,7 @@ function MobileTable({ rows, lockedCount, variant }: {
   const fieldRows = isCompany
     ? [
         {
-          label: "Role",
+          label: "role",
           renderCell: (row: ProcessedRow) => (
             <td key={row.id} className="px-3 py-3 border-r border-neutral-100 align-top">
               <p className="text-xs font-medium text-neutral-900 leading-tight">{row.title}</p>
@@ -303,7 +303,7 @@ function MobileTable({ rows, lockedCount, variant }: {
           ),
         },
         {
-          label: "Location",
+          label: "location",
           renderCell: (row: ProcessedRow) => (
             <td key={row.id} className="px-3 py-3 border-r border-neutral-100">
               <p className="text-xs text-neutral-700">{row.city}</p>
@@ -316,7 +316,7 @@ function MobileTable({ rows, lockedCount, variant }: {
           ),
         },
         {
-          label: "Work type",
+          label: "work type",
           renderCell: (row: ProcessedRow) => (
             <td key={row.id} className="px-3 py-3 border-r border-neutral-100">
               <p className="text-[11px] text-neutral-500">{WORK_TYPE_LABEL[row.work_type] ?? row.work_type}</p>
@@ -329,7 +329,7 @@ function MobileTable({ rows, lockedCount, variant }: {
           ),
         },
         {
-          label: "Monthly",
+          label: "monthly",
           renderCell: (row: ProcessedRow) => (
             <td key={row.id} className="px-3 py-3 border-r border-neutral-100">
               <p className="text-xs font-semibold text-neutral-900 tabular-nums">
@@ -350,7 +350,7 @@ function MobileTable({ rows, lockedCount, variant }: {
       ]
     : [
         {
-          label: "Company",
+          label: "company",
           renderCell: (row: ProcessedRow) => (
             <td key={row.id} className="px-3 py-3 border-r border-neutral-100 align-top">
               <div className="flex items-center gap-2">
@@ -385,7 +385,7 @@ function MobileTable({ rows, lockedCount, variant }: {
           ),
         },
         {
-          label: "Level",
+          label: "level",
           renderCell: (row: ProcessedRow) => (
             <td key={row.id} className="px-3 py-3 border-r border-neutral-100">
               <span className="text-xs px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-600 font-medium">
@@ -400,7 +400,7 @@ function MobileTable({ rows, lockedCount, variant }: {
           ),
         },
         {
-          label: "Location",
+          label: "location",
           renderCell: (row: ProcessedRow) => (
             <td key={row.id} className="px-3 py-3 border-r border-neutral-100">
               <p className="text-xs text-neutral-700">{row.city}</p>
@@ -417,7 +417,7 @@ function MobileTable({ rows, lockedCount, variant }: {
           ),
         },
         {
-          label: variant === "home" ? "Type" : "Work type",
+          label: variant === "home" ? "type" : "work type",
           renderCell: (row: ProcessedRow) => (
             <td key={row.id} className="px-3 py-3 border-r border-neutral-100">
               {variant === "home" && row.submission_type ? (
@@ -436,7 +436,7 @@ function MobileTable({ rows, lockedCount, variant }: {
           ),
         },
         {
-          label: "Monthly",
+          label: "monthly",
           renderCell: (row: ProcessedRow) => (
             <td key={row.id} className="px-3 py-3 border-r border-neutral-100">
               <p className="text-xs font-semibold text-neutral-900 tabular-nums">
@@ -463,8 +463,8 @@ function MobileTable({ rows, lockedCount, variant }: {
           <tbody>
             {/* Header row */}
             <tr className="border-b border-[#c8e83a]/60 bg-[#E4FF70]/80">
-              <td className="sticky left-0 z-10 w-16 bg-[#E4FF70]/80 px-3 py-2.5 text-[11px] font-medium text-neutral-500 uppercase tracking-wider border-r border-[#c8e83a]/60">
-                Recent
+              <td className="sticky left-0 z-10 w-16 bg-[#E4FF70]/80 px-3 py-2.5 text-[11px] font-medium text-neutral-500 tracking-wider border-r border-[#c8e83a]/60">
+                recent
               </td>
               {rows.map((_, i) => (
                 <td key={i} className="px-3 py-2.5 min-w-[140px] text-[11px] font-medium text-neutral-400 text-center border-r border-[#c8e83a]/30">
@@ -486,7 +486,7 @@ function MobileTable({ rows, lockedCount, variant }: {
             {/* Field rows */}
             {fieldRows.map(({ label, renderCell, lockedCell }, fi) => (
               <tr key={label} className={fi < fieldRows.length - 1 ? "border-b border-neutral-100" : ""}>
-                <td className="sticky left-0 z-10 w-16 bg-white px-3 py-3 text-[11px] font-medium text-neutral-500 uppercase tracking-wider border-r border-neutral-100">
+                <td className="sticky left-0 z-10 w-16 bg-white px-3 py-3 text-[11px] font-medium text-neutral-500 tracking-wider border-r border-neutral-100">
                   {label}
                 </td>
                 {rows.map((row) => renderCell(row))}
@@ -526,7 +526,7 @@ export function SalaryTable({
             target="_blank"
             className="text-xs text-neutral-400 hover:text-neutral-600 transition-colors"
           >
-            View larger version
+            view larger version
           </Link>
         </div>
       )}
@@ -535,14 +535,14 @@ export function SalaryTable({
       {lockedCount > 0 && (
         <div className="sm:hidden mt-3 flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-neutral-200 bg-white">
           <p className="text-xs text-neutral-500 leading-relaxed">
-            Submit your salary to unlock{" "}
+            submit your salary to unlock{" "}
             <span className="font-semibold text-neutral-900">{lockedCount} more</span> for 1 year.
           </p>
           <Link
             href="/submit"
             className="flex-shrink-0 flex items-center gap-1 px-3 py-1.5 bg-neutral-900 text-white text-xs font-semibold rounded-lg hover:bg-neutral-700 transition-colors whitespace-nowrap"
           >
-            Unlock <ArrowRight className="w-3 h-3" />
+            unlock <ArrowRight className="w-3 h-3" />
           </Link>
         </div>
       )}

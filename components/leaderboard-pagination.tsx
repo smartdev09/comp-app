@@ -35,7 +35,7 @@ export function LeaderboardPagination({
   return (
     <div className="flex items-center justify-between mt-4 text-sm text-neutral-500">
       <p className="text-xs">
-        Page {page} of {totalPages}
+        page {page} of {totalPages}
       </p>
       <div className="flex items-center gap-1">
         <button
@@ -43,14 +43,14 @@ export function LeaderboardPagination({
           disabled={page <= 1}
           className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-neutral-200 hover:bg-neutral-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors text-xs font-medium"
         >
-          <ChevronLeft className="w-3.5 h-3.5" /> Prev
+          <ChevronLeft className="w-3.5 h-3.5" /> prev
         </button>
         <button
           onClick={() => go(page + 1, "next")}
           disabled={page >= totalPages}
           className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-neutral-200 hover:bg-neutral-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors text-xs font-medium"
         >
-          Next <ChevronRight className="w-3.5 h-3.5" />
+          next <ChevronRight className="w-3.5 h-3.5" />
         </button>
       </div>
     </div>

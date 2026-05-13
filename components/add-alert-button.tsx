@@ -32,7 +32,7 @@ export function AddAlertButton({
     <button
       onClick={add}
       disabled={state === "loading"}
-      title={state === "error" ? "Failed — try again" : "Create alert for this combo"}
+      title={state === "error" ? "failed — try again" : "create alert for this combo"}
       className={`transition-colors ${state === "error" ? "text-red-400" : "text-neutral-200 hover:text-neutral-600"}`}
     >
       {state === "loading"

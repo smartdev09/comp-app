@@ -1,3 +1,5 @@
+import { SITE_NAME } from "@/lib/brand";
+
 export type FaqItem = { question: string; answer: string };
 
 type LevelBreakdown = { level: string; count: number; min: number; max: number };
@@ -112,7 +114,7 @@ export function generateRoleFaqs(
   if (totalCount >= HIGH_THRESHOLD) {
     faqs.push({
       question: `What is the highest reported ${roleName} salary in Pakistan?`,
-      answer: `The highest verified ${roleName} salary on Takhleeq is ${fmt(maxSalary, currency)}, based on ${submissionWord(totalCount)}.`,
+      answer: `The highest verified ${roleName} salary on ${SITE_NAME} is ${fmt(maxSalary, currency)}, based on ${submissionWord(totalCount)}.`,
     });
   }
 

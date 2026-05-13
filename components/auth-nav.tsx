@@ -13,7 +13,7 @@ export async function AuthNav() {
           href="/profile"
           className="px-3 py-1.5 text-sm text-neutral-500 hover:text-neutral-900 transition-colors rounded-md hover:bg-neutral-50"
         >
-          Profile
+          profile
         </Link>
         <SignOutButton />
       </>
@@ -25,7 +25,7 @@ export async function AuthNav() {
       href="/auth/login"
       className="px-3 py-1.5 text-sm text-neutral-600 hover:text-neutral-900 transition-colors rounded-md hover:bg-neutral-50"
     >
-      Sign in
+      sign in
     </Link>
   );
 }

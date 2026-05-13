@@ -26,10 +26,10 @@ interface SalaryUnlockProps {
 }
 
 const LEVEL_LABEL: Record<string, string> = {
-  junior: "Junior", mid: "Mid", senior: "Senior", staff: "Staff", principal: "Principal",
+  junior: "junior", mid: "mid", senior: "senior", staff: "staff", principal: "principal",
 };
 const WORK_TYPE_LABEL: Record<string, string> = {
-  remote: "Remote", hybrid: "Hybrid", on_site: "On-site",
+  remote: "remote", hybrid: "hybrid", on_site: "on-site",
 };
 
 function initials(name: string) {
@@ -165,7 +165,7 @@ export function SalaryUnlock({ fetchUrl, publicCount, lockedCount, variant }: Sa
         <div className="flex items-center gap-2 px-5 py-3 bg-[#E4FF70]/60 border-t border-[#c8e83a]/60">
           <CheckCircle2 className="w-4 h-4 text-neutral-700 flex-shrink-0" />
           <p className="text-xs font-medium text-neutral-700">
-            Full access unlocked. Thank you for your contribution
+            full access unlocked. thank you for your contribution
           </p>
         </div>
         {rows.map((row) => <UnlockedRow key={row.id} row={row} variant={variant} />)}
@@ -184,14 +184,14 @@ export function SalaryUnlock({ fetchUrl, publicCount, lockedCount, variant }: Sa
               {lockedCount} {lockedCount === 1 ? "salary" : "salaries"} locked
             </p>
             <p className="text-xs text-neutral-400 mt-1 leading-relaxed">
-              Submit your salary to unlock everything for 1 year.
+              submit your salary to unlock everything for 1 year.
             </p>
           </div>
           <Link
             href="/submit"
             className="w-full flex items-center justify-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-sm font-semibold rounded-lg hover:bg-neutral-700 transition-colors"
           >
-            Submit & unlock <ArrowRight className="w-3.5 h-3.5" />
+            submit & unlock <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
       </div>

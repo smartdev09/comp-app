@@ -2,6 +2,36 @@
 
 export type SalaryTableVariant = "home" | "company" | "role";
 
+// k-anonymity thresholds
+export const ANON_THRESHOLD = 3;
+export const GENERIC_COMPANY_LABEL = "mid tier company";
+export const GENERIC_ROLE_LABEL = "software engineer";
+
+/**
+ * Pre-computed count maps used to apply k-anonymity masking in processRawRow.
+ * Plain Records (not Map) so they survive unstable_cache serialization.
+ */
+export type AnonymityMaps = {
+  /** key: `${company_id}` → count of approved submissions */
+  company: Record<string, number>;
+  /** key: `${company_id}:${title}` → count of approved submissions */
+  role: Record<string, number>;
+};
+
+export function buildAnonymityMaps(
+  rows: Array<{ company_id?: string | null; title: string }>,
+): AnonymityMaps {
+  const company: Record<string, number> = {};
+  const role: Record<string, number> = {};
+  for (const row of rows) {
+    if (!row.company_id) continue;
+    company[row.company_id] = (company[row.company_id] ?? 0) + 1;
+    const rk = `${row.company_id}:${row.title}`;
+    role[rk] = (role[rk] ?? 0) + 1;
+  }
+  return { company, role };
+}
+
 export type ProcessedRow = {
   id: string;
   title: string;
@@ -25,23 +55,23 @@ export type ProcessedRow = {
 // ─── Labels ──────────────────────────────────────────────────────────────────
 
 export const LEVEL_LABEL: Record<string, string> = {
-  junior: "Junior",
-  mid: "Mid",
-  senior: "Senior",
-  staff: "Staff",
-  principal: "Principal",
+  junior: "junior",
+  mid: "mid",
+  senior: "senior",
+  staff: "staff",
+  principal: "principal",
 };
 
 export const WORK_TYPE_LABEL: Record<string, string> = {
-  remote: "Remote",
-  hybrid: "Hybrid",
-  on_site: "On-site",
+  remote: "remote",
+  hybrid: "hybrid",
+  on_site: "on-site",
 };
 
 export const SUBMISSION_TYPE_LABEL: Record<string, string> = {
-  current_salary: "Current Salary",
-  new_offer: "New Offer",
-  salary_increase: "Salary Increase",
+  current_salary: "current salary",
+  new_offer: "new offer",
+  salary_increase: "salary increase",
 };
 
 export const TYPE_BADGE: Record<string, string> = {
@@ -107,15 +137,29 @@ type RawRowWithCompany = {
 export function processRawRow(
   row: RawRowWithCompany,
   r2PublicUrl: string,
+  anonMaps?: AnonymityMaps,
 ): ProcessedRow {
   const company = Array.isArray(row.companies) ? row.companies[0] : row.companies;
-  const companyName = company?.canonical_name ?? row.company_raw ?? "—";
-  const logoUrl = company?.logo_r2_key
+  const rawCompanyName = company?.canonical_name ?? row.company_raw ?? "—";
+  const rawLogoUrl = company?.logo_r2_key
     ? `${r2PublicUrl}/${company.logo_r2_key}`
     : null;
+
+  // k-anonymity: hide company identity until ≥ ANON_THRESHOLD submissions share the same company
+  const companyCount = row.company_id && anonMaps ? (anonMaps.company[row.company_id] ?? 0) : Infinity;
+  const showCompany = companyCount >= ANON_THRESHOLD;
+
+  // k-anonymity: hide specific title until ≥ ANON_THRESHOLD submissions share company + title
+  const rk = row.company_id ? `${row.company_id}:${row.title}` : null;
+  const roleCount = rk && anonMaps ? (anonMaps.role[rk] ?? 0) : Infinity;
+  const showTitle = roleCount >= ANON_THRESHOLD;
+
+  const companyName = showCompany ? rawCompanyName : GENERIC_COMPANY_LABEL;
+  const title = showTitle ? row.title : GENERIC_ROLE_LABEL;
+
   return {
     id: row.id,
-    title: row.title,
+    title,
     level: row.level,
     city: row.city,
     work_type: row.work_type,
@@ -126,8 +170,8 @@ export function processRawRow(
     company_id: row.company_id,
     role_id: row.role_id,
     companyName,
-    companySlug: company?.slug ?? null,
-    logoUrl,
+    companySlug: showCompany ? (company?.slug ?? null) : null,
+    logoUrl: showCompany ? rawLogoUrl : null,
     initials: getInitials(companyName),
   };
 }

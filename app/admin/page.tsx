@@ -19,7 +19,7 @@ async function SubmissionsContent({ status }: { status: string }) {
 
   console.log(submissions, error);
   if (error) {
-    return <p className="text-sm text-red-500 py-4">Query error: {error.message}</p>;
+    return <p className="text-sm text-red-500 py-4">query error: {error.message}</p>;
   }
   return <SubmissionsTable submissions={submissions ?? []} />;
 }
@@ -51,13 +51,13 @@ async function AdminPageContent({ searchParams }: { searchParams: Promise<{ stat
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-lg font-semibold text-neutral-900">Submissions</h1>
+        <h1 className="text-lg font-semibold text-neutral-900">submissions</h1>
         <div className="flex gap-1 p-1 bg-neutral-100 rounded-lg">
           {["pending", "approved", "rejected", "all"].map((s) => (
             <a
               key={s}
               href={`/admin?status=${s}`}
-              className={`px-3 py-1 text-xs font-medium rounded-md transition-colors capitalize ${
+              className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
                 status === s ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-500 hover:text-neutral-900"
               }`}
             >
@@ -79,7 +79,7 @@ export default function AdminPage({
   searchParams: Promise<{ status?: string }>;
 }) {
   return (
-    <Suspense fallback={<div className="text-sm text-neutral-400">Loading…</div>}>
+    <Suspense fallback={<div className="text-sm text-neutral-400">loading…</div>}>
       <AdminPageContent searchParams={searchParams} />
     </Suspense>
   );

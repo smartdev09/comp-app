@@ -25,18 +25,18 @@ type Submission = {
 };
 
 const FIELD_LABELS: Record<string, string> = {
-  work_type: "Work type",
-  submission_type: "Type",
-  years_experience: "Years exp.",
-  how_found: "How found",
-  offer_date: "Offer date",
+  work_type: "work type",
+  submission_type: "type",
+  years_experience: "years exp.",
+  how_found: "how found",
+  offer_date: "offer date",
 };
 
 function fmt(key: string, val: unknown): string {
   if (val === null || val === undefined) return "—";
   if (key === "work_type") return (val as string).replace("_", "-");
   if (key === "submission_type") return (val as string).replace(/_/g, " ");
-  if (key === "negotiated") return val ? "Yes" : "No";
+  if (key === "negotiated") return val ? "yes" : "no";
   if (key === "salary_amount") return (val as number).toLocaleString();
   return String(val);
 }
@@ -100,15 +100,15 @@ export function SubmissionDrawer({ submission, onClose }: { submission: Submissi
   }
 
   const fields: [string, unknown][] = [
-    ["Company", submission.company_raw],
-    ["Title", submission.title],
-    ["Level", submission.level],
-    ["City", submission.city],
+    ["company", submission.company_raw],
+    ["title", submission.title],
+    ["level", submission.level],
+    ["city", submission.city],
     ["work_type", submission.work_type],
     ["submission_type", submission.submission_type],
-    ["Salary", `${submission.currency} ${fmt("salary_amount", submission.salary_amount)}`],
+    ["salary", `${submission.currency} ${fmt("salary_amount", submission.salary_amount)}`],
     ["years_experience", submission.years_experience],
-    ["Education", submission.education],
+    ["education", submission.education],
     ["offer_date", submission.offer_date],
     ["negotiated", submission.negotiated],
     ["how_found", submission.how_found],
@@ -135,8 +135,8 @@ export function SubmissionDrawer({ submission, onClose }: { submission: Submissi
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
             {fields.map(([key, val]) => (
               <div key={key}>
-                <dt className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider">
-                  {FIELD_LABELS[key] ?? key.charAt(0).toUpperCase() + key.slice(1)}
+                <dt className="text-[11px] font-medium text-neutral-400 tracking-wider">
+                  {FIELD_LABELS[key] ?? key}
                 </dt>
                 <dd className="text-sm text-neutral-900 mt-0.5">{fmt(key, val)}</dd>
               </div>
@@ -150,7 +150,7 @@ export function SubmissionDrawer({ submission, onClose }: { submission: Submissi
               className="flex items-center gap-1.5 text-sm text-neutral-600 hover:text-neutral-900 transition-colors disabled:opacity-50"
             >
               {loadingSlip ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ExternalLink className="w-3.5 h-3.5" />}
-              View salary slip
+              view salary slip
             </button>
           </div>
 
@@ -164,7 +164,7 @@ export function SubmissionDrawer({ submission, onClose }: { submission: Submissi
               <div className="space-y-2">
                 <textarea
                   className="w-full h-20 px-3 py-2 text-sm border border-neutral-200 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-red-400 placeholder:text-neutral-300"
-                  placeholder="Reason for rejection…"
+                  placeholder="reason for rejection…"
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
                 />
@@ -175,13 +175,13 @@ export function SubmissionDrawer({ submission, onClose }: { submission: Submissi
                     className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2 bg-red-600 text-white text-sm font-semibold rounded-lg hover:bg-red-700 disabled:opacity-40 transition-colors"
                   >
                     {rejecting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <XCircle className="w-3.5 h-3.5" />}
-                    Confirm reject
+                    confirm reject
                   </button>
                   <button
                     onClick={() => setShowRejectInput(false)}
                     className="px-4 py-2 text-sm text-neutral-500 hover:text-neutral-900 transition-colors"
                   >
-                    Cancel
+                    cancel
                   </button>
                 </div>
               </div>
@@ -193,13 +193,13 @@ export function SubmissionDrawer({ submission, onClose }: { submission: Submissi
                   className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-600 text-white text-sm font-semibold rounded-lg hover:bg-emerald-700 disabled:opacity-40 transition-colors"
                 >
                   {approving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
-                  Approve
+                  approve
                 </button>
                 <button
                   onClick={() => setShowRejectInput(true)}
                   className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2 bg-red-50 text-red-700 text-sm font-semibold rounded-lg hover:bg-red-100 transition-colors border border-red-200"
                 >
-                  <XCircle className="w-3.5 h-3.5" /> Reject
+                  <XCircle className="w-3.5 h-3.5" /> reject
                 </button>
               </div>
             )}

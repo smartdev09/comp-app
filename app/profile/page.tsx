@@ -61,22 +61,22 @@ export default async function ProfilePage() {
 
       <main className="mx-auto w-full max-w-2xl px-6 py-12 flex-1 space-y-8">
         <div>
-          <h1 className="text-lg font-semibold text-neutral-900">Account</h1>
+          <h1 className="text-lg font-semibold text-neutral-900">account</h1>
           <p className="text-sm text-neutral-400 mt-0.5">{user.email}</p>
         </div>
 
         {/* Submission status */}
         <section className="rounded-xl border border-neutral-200 p-5 space-y-4">
-          <p className="text-xs font-medium text-neutral-400 uppercase tracking-wider">Submission</p>
+          <p className="text-xs font-medium text-neutral-400 tracking-wider">submission</p>
 
           {!submission && (
             <div className="flex items-center justify-between">
-              <p className="text-sm text-neutral-500">No submission yet.</p>
+              <p className="text-sm text-neutral-500">no submission yet.</p>
               <Link
                 href="/submit"
                 className="px-4 py-2 bg-neutral-900 text-white text-sm font-semibold rounded-lg hover:bg-neutral-700 transition-colors"
               >
-                Submit salary
+                submit salary
               </Link>
             </div>
           )}
@@ -89,7 +89,7 @@ export default async function ProfilePage() {
                     {submission.company_raw} — {submission.title}
                   </p>
                   <p className="text-xs text-neutral-400 mt-0.5">
-                    Submitted {formatDate(submission.created_at)}
+                    submitted {formatDate(submission.created_at)}
                   </p>
                 </div>
                 <StatusBadge status={submission.status} expired={isExpired} />
@@ -97,7 +97,7 @@ export default async function ProfilePage() {
 
               {submission.status === "approved" && !isExpired && submission.expires_at && (
                 <p className="text-xs text-neutral-400">
-                  Access expires {formatDate(submission.expires_at)}
+                  access expires {formatDate(submission.expires_at)}
                 </p>
               )}
 
@@ -105,16 +105,16 @@ export default async function ProfilePage() {
                 <div className="rounded-lg border border-red-100 bg-red-50 px-3 py-2.5 text-xs text-red-700 space-y-2">
                   {submission.rejection_reason && <p>{submission.rejection_reason}</p>}
                   <Link href="/submit" className="font-semibold underline underline-offset-2">
-                    Resubmit →
+                    resubmit →
                   </Link>
                 </div>
               )}
 
               {isExpired && (
                 <div className="rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-xs text-neutral-600 space-y-2">
-                  <p>Your 12-month access has expired.</p>
+                  <p>your 12-month access has expired.</p>
                   <Link href="/submit" className="font-semibold underline underline-offset-2">
-                    Resubmit to unlock →
+                    resubmit to unlock →
                   </Link>
                 </div>
               )}
@@ -129,7 +129,7 @@ export default async function ProfilePage() {
 
         {/* Email subscription */}
         <section className="rounded-xl border border-neutral-200 p-5">
-          <p className="text-xs font-medium text-neutral-400 uppercase tracking-wider mb-4">Notifications</p>
+          <p className="text-xs font-medium text-neutral-400 tracking-wider mb-4">notifications</p>
           <SubscriptionToggle subscribed={isSubscribed} email={user.email!} />
         </section>
       </main>
@@ -143,7 +143,7 @@ function StatusBadge({ status, expired }: { status: string; expired: boolean }) 
   if (expired) {
     return (
       <span className="text-xs px-2 py-0.5 rounded-md border border-neutral-200 bg-neutral-50 text-neutral-500 font-medium whitespace-nowrap">
-        Expired
+        expired
       </span>
     );
   }
@@ -153,7 +153,7 @@ function StatusBadge({ status, expired }: { status: string; expired: boolean }) 
     rejected: "bg-red-50 text-red-700 border-red-200",
   };
   return (
-    <span className={`text-xs px-2 py-0.5 rounded-md border font-medium capitalize whitespace-nowrap ${styles[status] ?? ""}`}>
+    <span className={`text-xs px-2 py-0.5 rounded-md border font-medium whitespace-nowrap ${styles[status] ?? ""}`}>
       {status}
     </span>
   );

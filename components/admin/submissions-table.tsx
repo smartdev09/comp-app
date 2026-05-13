@@ -41,19 +41,19 @@ export function SubmissionsTable({ submissions }: { submissions: Submission[] })
   const [selected, setSelected] = useState<Submission | null>(null);
 
   if (submissions.length === 0) {
-    return <p className="text-sm text-neutral-400 py-8 text-center">No submissions found.</p>;
+    return <p className="text-sm text-neutral-400 py-8 text-center">no submissions found.</p>;
   }
 
   return (
     <>
       <div className="border border-neutral-200 rounded-xl overflow-hidden bg-white">
-        <div className="grid grid-cols-12 gap-4 px-5 py-2.5 border-b border-neutral-100 bg-neutral-50/80 text-[11px] font-medium text-neutral-400 uppercase tracking-wider">
-          <div className="col-span-3">Company & Role</div>
-          <div className="col-span-2">ID</div>
-          <div className="col-span-2">Location</div>
-          <div className="col-span-2">Salary</div>
-          <div className="col-span-2">Status</div>
-          <div className="col-span-1 text-right">Time</div>
+        <div className="grid grid-cols-12 gap-4 px-5 py-2.5 border-b border-neutral-100 bg-neutral-50/80 text-[11px] font-medium text-neutral-400 tracking-wider">
+          <div className="col-span-3">company & role</div>
+          <div className="col-span-2">id</div>
+          <div className="col-span-2">location</div>
+          <div className="col-span-2">salary</div>
+          <div className="col-span-2">status</div>
+          <div className="col-span-1 text-right">time</div>
         </div>
 
         {submissions.map((s) => (
@@ -78,7 +78,7 @@ export function SubmissionsTable({ submissions }: { submissions: Submission[] })
               <p className="text-xs text-neutral-400">{s.currency}</p>
             </div>
             <div className="col-span-2">
-              <span className={`text-xs px-2 py-0.5 rounded-md border font-medium capitalize ${STATUS_STYLES[s.status]}`}>
+              <span className={`text-xs px-2 py-0.5 rounded-md border font-medium ${STATUS_STYLES[s.status]}`}>
                 {s.status}
               </span>
             </div>

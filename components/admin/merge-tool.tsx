@@ -16,7 +16,7 @@ export function MergeTool({ items, endpoint }: { items: Item[]; endpoint: string
 
   async function handleMerge() {
     if (!canonicalId || !duplicateId || canonicalId === duplicateId) {
-      setError("Select two different entries");
+      setError("select two different entries");
       return;
     }
     setLoading(true);
@@ -31,7 +31,7 @@ export function MergeTool({ items, endpoint }: { items: Item[]; endpoint: string
 
     if (!res.ok) {
       const { error: msg } = await res.json();
-      setError(msg ?? "Merge failed");
+      setError(msg ?? "merge failed");
     } else {
       const canonical = items.find((i) => i.id === canonicalId);
       const duplicate = items.find((i) => i.id === duplicateId);
@@ -50,26 +50,26 @@ export function MergeTool({ items, endpoint }: { items: Item[]; endpoint: string
       </h2>
       <div className="grid grid-cols-2 gap-3 mb-3">
         <div>
-          <label className="text-xs font-medium text-neutral-500 mb-1 block">Keep (canonical)</label>
+          <label className="text-xs font-medium text-neutral-500 mb-1 block">keep (canonical)</label>
           <select
             className="w-full h-9 px-3 text-sm border border-neutral-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-neutral-200"
             value={canonicalId}
             onChange={(e) => setCanonicalId(e.target.value)}
           >
-            <option value="">Select…</option>
+            <option value="">select…</option>
             {items.map((i) => (
               <option key={i.id} value={i.id}>{i.canonical_name}</option>
             ))}
           </select>
         </div>
         <div>
-          <label className="text-xs font-medium text-neutral-500 mb-1 block">Remove (duplicate)</label>
+          <label className="text-xs font-medium text-neutral-500 mb-1 block">remove (duplicate)</label>
           <select
             className="w-full h-9 px-3 text-sm border border-neutral-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-neutral-200"
             value={duplicateId}
             onChange={(e) => setDuplicateId(e.target.value)}
           >
-            <option value="">Select…</option>
+            <option value="">select…</option>
             {items.filter((i) => i.id !== canonicalId).map((i) => (
               <option key={i.id} value={i.id}>{i.canonical_name}</option>
             ))}

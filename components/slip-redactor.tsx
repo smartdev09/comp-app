@@ -10,8 +10,8 @@ interface Props {
   onClose: () => void;
 }
 
-type BrushSize = "S" | "M" | "L";
-const BRUSH_PX: Record<BrushSize, number> = { S: 20, M: 40, L: 70 };
+type BrushSize = "s" | "m" | "l";
+const BRUSH_PX: Record<BrushSize, number> = { s: 20, m: 40, l: 70 };
 
 interface Rect { x: number; y: number; w: number; h: number }
 
@@ -37,7 +37,7 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
 
   // Drawing state
   const [mode, setMode] = useState<"draw" | "pan">("draw");
-  const [brushSize, setBrushSize] = useState<BrushSize>("M");
+  const [brushSize, setBrushSize] = useState<BrushSize>("m");
   const drawing = useRef(false);
   const startPos = useRef<{ x: number; y: number } | null>(null);
   const liveRect = useRef<Rect | null>(null);
@@ -94,8 +94,8 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
           img.onload = () => res();
           img.onerror = () => rej(new Error(
             file.name.toLowerCase().endsWith(".heic") || file.name.toLowerCase().endsWith(".heif")
-              ? "HEIC/HEIF images are not supported. Please convert to JPG or PNG first."
-              : "Could not load image. Please try a JPG, PNG, or PDF file."
+              ? "heic/heif images are not supported. please convert to jpg or png first."
+              : "could not load image. please try a jpg, png, or pdf file."
           ));
           img.src = url;
         });
@@ -107,7 +107,7 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
         applyImageToCanvas(img, 0);
         setCanvasTrigger((n) => n + 1);
       } catch (err) {
-        if (!cancelled) setLoadError(err instanceof Error ? err.message : "Failed to load file.");
+        if (!cancelled) setLoadError(err instanceof Error ? err.message : "failed to load file.");
       } finally {
         URL.revokeObjectURL(url);
         if (!cancelled) setLoadingPage(false);
@@ -131,7 +131,7 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
         await renderPdfPage(pdf, 0);
         setCanvasTrigger((n) => n + 1);
       } catch (err) {
-        if (!cancelled) setLoadError(err instanceof Error ? err.message : "Failed to load PDF.");
+        if (!cancelled) setLoadError(err instanceof Error ? err.message : "failed to load pdf.");
       } finally {
         if (!cancelled) setLoadingPage(false);
       }
@@ -159,14 +159,14 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
       const img = new Image();
       await new Promise<void>((res, rej) => {
         img.onload = () => res();
-        img.onerror = () => rej(new Error(`Failed to render page ${pageIdx + 1}`));
+        img.onerror = () => rej(new Error(`failed to render page ${pageIdx + 1}`));
         img.src = offscreen.toDataURL("image/png");
       });
       pageImages.current[pageIdx] = img;
       applyImageToCanvas(img, pageIdx);
       setCanvasTrigger((n) => n + 1);
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : `Failed to render page ${pageIdx + 1}.`);
+      setLoadError(err instanceof Error ? err.message : `failed to render page ${pageIdx + 1}.`);
     } finally {
       setLoadingPage(false);
     }
@@ -377,12 +377,12 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
       {/* Header toolbar */}
       <div className="flex-shrink-0 bg-white border-b border-neutral-200 px-4 py-2.5 flex items-center gap-3">
         <span className="text-sm font-semibold text-neutral-900 flex-1 truncate hidden sm:block">
-          Redact sensitive info
+          redact sensitive info
         </span>
 
         {/* Brush size */}
         <div className="flex items-center gap-1 bg-neutral-100 rounded-lg p-0.5">
-          {(["S", "M", "L"] as BrushSize[]).map((s) => (
+          {(["s", "m", "l"] as BrushSize[]).map((s) => (
             <button
               key={s}
               onClick={() => setBrushSize(s)}
@@ -402,10 +402,10 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
           onClick={handleUndo}
           disabled={!currentPageHasRedactions}
           className="flex items-center gap-1.5 px-2.5 h-8 text-xs font-medium text-neutral-600 bg-neutral-100 rounded-lg hover:bg-neutral-200 disabled:opacity-30 transition-all"
-          title="Undo last redaction"
+          title="undo last redaction"
         >
           <Undo2 className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">Undo</span>
+          <span className="hidden sm:inline">undo</span>
         </button>
 
         {/* Clear page */}
@@ -413,10 +413,10 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
           onClick={handleClearPage}
           disabled={!currentPageHasRedactions}
           className="flex items-center gap-1.5 px-2.5 h-8 text-xs font-medium text-neutral-600 bg-neutral-100 rounded-lg hover:bg-neutral-200 disabled:opacity-30 transition-all"
-          title="Clear this page"
+          title="clear this page"
         >
           <Trash2 className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">Clear page</span>
+          <span className="hidden sm:inline">clear page</span>
         </button>
 
         {/* Zoom controls */}
@@ -449,13 +449,13 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
                     ? "border-[#E4FF70] shadow-md"
                     : "border-neutral-700 opacity-60 hover:opacity-100 hover:border-neutral-500"
                 }`}
-                title={`Page ${i + 1}`}
+                title={`page ${i + 1}`}
               >
                 {pageImages.current[i] ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={pageImages.current[i].src}
-                    alt={`Page ${i + 1}`}
+                    alt={`page ${i + 1}`}
                     className="w-full h-full object-cover"
                   />
                 ) : (
@@ -494,7 +494,7 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
                 onClick={onSkip}
                 className="text-xs text-neutral-400 underline underline-offset-2 hover:text-white transition-colors"
               >
-                Skip redaction and continue anyway
+                skip redaction and continue anyway
               </button>
             </div>
           )}
@@ -526,7 +526,7 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
               mode === "draw" ? "bg-neutral-900 text-white shadow-sm" : "text-neutral-500"
             }`}
           >
-            <Pencil className="w-3 h-3" /> Draw
+            <Pencil className="w-3 h-3" /> draw
           </button>
           <button
             onClick={() => setMode("pan")}
@@ -534,7 +534,7 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
               mode === "pan" ? "bg-neutral-900 text-white shadow-sm" : "text-neutral-500"
             }`}
           >
-            <Hand className="w-3 h-3" /> Pan
+            <Hand className="w-3 h-3" /> pan
           </button>
         </div>
 
@@ -566,7 +566,7 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
             </div>
 
             <span className="text-xs text-neutral-500 hidden md:block">
-              Page <span className="font-semibold text-neutral-900">{currentPage + 1}</span> of {totalPages}
+              page <span className="font-semibold text-neutral-900">{currentPage + 1}</span> of {totalPages}
             </span>
 
             <button
@@ -585,7 +585,7 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
 
         {/* Tip */}
         <p className="text-xs text-neutral-400 hidden sm:block">
-          Drag to cover your name, CNIC, or bank details
+          drag to cover your name, cnic, or bank details
         </p>
 
         {/* Actions */}
@@ -594,7 +594,7 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
             onClick={onSkip}
             className="px-3 h-9 text-sm text-neutral-500 hover:text-neutral-700 transition-colors"
           >
-            Skip
+            skip
           </button>
           <button
             onClick={handleDone}
@@ -602,9 +602,9 @@ export function SlipRedactor({ file, onDone, onSkip, onClose }: Props) {
             className="flex items-center gap-1.5 px-4 h-9 bg-[#E4FF70] text-neutral-900 text-sm font-semibold rounded-lg hover:bg-[#d4ef60] disabled:opacity-50 transition-colors"
           >
             {exporting ? (
-              <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Exporting…</>
+              <><Loader2 className="w-3.5 h-3.5 animate-spin" /> exporting…</>
             ) : (
-              <>Done <ChevronRight className="w-3.5 h-3.5" /></>
+              <>done <ChevronRight className="w-3.5 h-3.5" /></>
             )}
           </button>
         </div>

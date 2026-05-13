@@ -43,7 +43,7 @@ export function LeaderboardFilters({ q }: { q: string }) {
         type="text"
         value={value}
         onChange={(e) => handleChange(e.target.value)}
-        placeholder="Search by company, role, or city…"
+        placeholder="search by company, role, or city…"
         className="w-full pl-10 pr-9 py-2.5 text-sm bg-white border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-neutral-300 placeholder:text-neutral-300 shadow-sm"
       />
       {value && (

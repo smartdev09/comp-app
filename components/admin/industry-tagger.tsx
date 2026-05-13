@@ -35,13 +35,13 @@ export function IndustryTagger({
     });
     if (!res.ok) {
       setSelected(prev);
-      setError("Failed to save");
+      setError("failed to save");
     }
     setSaving(false);
   }
 
   if (allIndustries.length === 0) {
-    return <span className="text-xs text-neutral-300">No industries yet</span>;
+    return <span className="text-xs text-neutral-300">no industries yet</span>;
   }
 
   return (
@@ -59,7 +59,7 @@ export function IndustryTagger({
           {industry.name}
         </button>
       ))}
-      {saving && <span className="text-xs text-neutral-400 ml-1">Saving…</span>}
+      {saving && <span className="text-xs text-neutral-400 ml-1">saving…</span>}
       {error && <span className="text-xs text-red-500 ml-1">{error}</span>}
     </div>
   );
