@@ -38,7 +38,7 @@ export function AnonymityModal() {
           onClick={() => setOpen(false)}
         >
           <div
-            className="w-full max-w-2xl rounded-2xl bg-[#ddf37b] px-4 py-4 font-serif text-neutral-500 shadow-xl sm:px-8 sm:py-6"
+            className="w-full max-w-2xl rounded-2xl bg-white px-4 py-4 font-serif text-neutral-500 shadow-xl sm:px-8 sm:py-6"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
