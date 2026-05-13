@@ -36,13 +36,13 @@ export function AlertsManager({ initialAlerts }: { initialAlerts: Alert[] }) {
     <div>
       <div className="flex items-center gap-2 mb-3">
         <Bell className="w-4 h-4 text-neutral-400" />
-        <p className="text-sm font-medium text-neutral-900">Salary alerts</p>
+        <p className="text-sm font-medium text-neutral-900">salary alerts</p>
         <span className="text-xs text-neutral-400">{alerts.length}/5</span>
       </div>
 
       {alerts.length === 0 ? (
         <p className="text-xs text-neutral-400 py-1">
-          Click the bell icon on any leaderboard row to create an alert.
+          click the bell icon on any leaderboard row to create an alert.
         </p>
       ) : (
         <div className="space-y-2">

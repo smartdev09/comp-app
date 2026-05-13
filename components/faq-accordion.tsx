@@ -23,7 +23,7 @@ export function FaqAccordion({ faqs, entityName, totalCount }: FaqAccordionProps
       <div className="mx-auto max-w-5xl px-6">
         <div className="mb-8">
           <h2 className="text-xl font-semibold text-neutral-900">
-            Frequently asked questions about {entityName}
+            Frequently Asked Questions About {entityName}
           </h2>
           {totalCount != null && (
             <p className="text-sm text-neutral-400 mt-1.5">

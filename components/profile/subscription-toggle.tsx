@@ -31,8 +31,8 @@ export function SubscriptionToggle({
   return (
     <div className="flex items-center justify-between">
       <div>
-        <p className="text-sm font-medium text-neutral-900">Weekly digest</p>
-        <p className="text-xs text-neutral-400 mt-0.5">Median salaries and new entries every week</p>
+        <p className="text-sm font-medium text-neutral-900">weekly digest</p>
+        <p className="text-xs text-neutral-400 mt-0.5">median salaries and new entries every week</p>
       </div>
       <button
         onClick={toggle}

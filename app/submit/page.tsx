@@ -10,34 +10,34 @@ import { createClient } from "@/lib/supabase/client";
 import { trackEvent } from "@/lib/analytics";
 import { SITE_NAME } from "@/lib/brand";
 
-const STEPS = ["Type", "Salary slip", "Company & role", "Compensation", "Details"];
+const STEPS = ["type", "salary slip", "company & role", "compensation", "details"];
 
 const SUBMISSION_TYPES = [
-  { id: "new_offer", icon: Briefcase, title: "New Job Offer", description: "Share the package from a new offer you received" },
-  { id: "salary_increase", icon: TrendingUp, title: "Salary Increase", description: "Received a raise or promotion at your current company" },
-  { id: "current_salary", icon: DollarSign, title: "Current Salary", description: "Share what you're currently earning" },
+  { id: "new_offer", icon: Briefcase, title: "new job offer", description: "share the package from a new offer you received" },
+  { id: "salary_increase", icon: TrendingUp, title: "salary increase", description: "received a raise or promotion at your current company" },
+  { id: "current_salary", icon: DollarSign, title: "current salary", description: "share what you're currently earning" },
 ];
 
 const LEVELS = [
-  { id: "junior", label: "Junior", sub: "0–2 yrs" },
-  { id: "mid", label: "Mid", sub: "2–5 yrs" },
-  { id: "senior", label: "Senior", sub: "5–8 yrs" },
-  { id: "staff", label: "Staff", sub: "8+ yrs" },
-  { id: "principal", label: "Principal", sub: "10+ yrs" },
+  { id: "junior", label: "junior", sub: "0–2 yrs" },
+  { id: "mid", label: "mid", sub: "2–5 yrs" },
+  { id: "senior", label: "senior", sub: "5–8 yrs" },
+  { id: "staff", label: "staff", sub: "8+ yrs" },
+  { id: "principal", label: "principal", sub: "10+ yrs" },
 ];
 
 const CURRENCIES = ["PKR", "USD", "EUR"] as const;
-const WORK_TYPES = ["Remote", "Hybrid", "On-site"];
-const HOW_FOUND = ["LinkedIn", "Referral", "Company site", "Recruiter", "Job board", "Other"];
-const INC_REASONS = ["Promotion", "Annual review", "Counter offer", "Market adjustment", "Other"];
-const EDUCATION = ["High School", "Bachelor's", "Master's", "PhD", "Bootcamp / Self-taught"];
+const WORK_TYPES = ["remote", "hybrid", "on-site"];
+const HOW_FOUND = ["linkedin", "referral", "company site", "recruiter", "job board", "other"];
+const INC_REASONS = ["promotion", "annual review", "counter offer", "market adjustment", "other"];
+const EDUCATION = ["high school", "bachelor's", "master's", "phd", "bootcamp / self-taught"];
 
 const inputCls = "w-full h-9 px-3 text-sm border border-neutral-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#E4FF70]/60 focus:border-neutral-400 placeholder:text-neutral-300 transition-all";
 const labelCls = "text-xs font-medium text-neutral-600";
 
 function workTypeToEnum(w: string): "remote" | "hybrid" | "on_site" {
-  if (w === "Remote") return "remote";
-  if (w === "Hybrid") return "hybrid";
+  if (w === "remote") return "remote";
+  if (w === "hybrid") return "hybrid";
   return "on_site";
 }
 
@@ -135,7 +135,7 @@ export default function SubmitPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ext }),
       });
-      if (!res.ok) throw new Error("Failed to get upload URL");
+        if (!res.ok) throw new Error("failed to get upload url");
       const { url, key } = await res.json();
 
       await fetch(url, {
@@ -147,7 +147,7 @@ export default function SubmitPage() {
       setSlipR2Key(key);
       return key;
     } catch {
-      setError("Upload failed. Please try again.");
+      setError("upload failed. please try again.");
       return null;
     } finally {
       setUploading(false);
@@ -207,7 +207,7 @@ export default function SubmitPage() {
 
       if (!res.ok) {
         const { error: msg } = await res.json();
-        throw new Error(msg ?? "Submission failed");
+        throw new Error(msg ?? "submission failed");
       }
 
       trackEvent("form_submitted", {
@@ -216,7 +216,7 @@ export default function SubmitPage() {
       });
       setSubmitted(true);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Something went wrong");
+      setError(e instanceof Error ? e.message : "something went wrong");
     } finally {
       setSubmitting(false);
     }
@@ -240,7 +240,7 @@ export default function SubmitPage() {
         <div className="mx-auto max-w-5xl px-6 h-14 flex items-center justify-between">
           <Link href="/" className="text-sm font-semibold tracking-tight">{SITE_NAME}</Link>
           <Link href="/" className="flex items-center gap-1.5 text-sm text-neutral-400 hover:text-neutral-700 transition-colors">
-            <ArrowLeft className="w-3.5 h-3.5" /> Cancel
+            <ArrowLeft className="w-3.5 h-3.5" /> cancel
           </Link>
         </div>
       </header>
@@ -249,8 +249,8 @@ export default function SubmitPage() {
         {!submitted ? (
           <>
             <div className="mb-8 max-w-2xl">
-              <h1 className="text-2xl font-semibold tracking-tight">Submit your salary</h1>
-              <p className="text-sm text-neutral-400 mt-1">~3 minutes · Unlocks full access for 12 months</p>
+              <h1 className="text-2xl font-semibold tracking-tight">submit your salary</h1>
+              <p className="text-sm text-neutral-400 mt-1">~3 minutes · unlocks full access for 12 months</p>
             </div>
 
             <div className="flex items-end gap-1.5 mb-8 max-w-2xl">
@@ -268,8 +268,8 @@ export default function SubmitPage() {
                 {/* Step 0 */}
                 {step === 0 && (
                   <div>
-                    <h2 className="text-base font-medium mb-0.5">What are you submitting?</h2>
-                    <p className="text-sm text-neutral-400 mb-5">Select the type that best describes your situation.</p>
+                    <h2 className="text-base font-medium mb-0.5">what are you submitting?</h2>
+                    <p className="text-sm text-neutral-400 mb-5">select the type that best describes your situation.</p>
                     <div className="space-y-2.5">
                       {SUBMISSION_TYPES.map((type) => {
                         const Icon = type.icon;
@@ -300,10 +300,10 @@ export default function SubmitPage() {
                 {/* Step 1 */}
                 {step === 1 && (
                   <div>
-                    <h2 className="text-base font-medium mb-0.5">Upload your document</h2>
-                    <p className="text-sm text-neutral-400 mb-4">Used only for verification. Stored securely, never displayed publicly.</p>
+                    <h2 className="text-base font-medium mb-0.5">upload your document</h2>
+                    <p className="text-sm text-neutral-400 mb-4">used only for verification. stored securely, never displayed publicly.</p>
                     <div className="flex flex-wrap gap-2 mb-5">
-                      {["Salary slip", "Offer letter", "Promotion letter"].map((label) => (
+                      {["salary slip", "offer letter", "promotion letter"].map((label) => (
                         <span key={label} className="inline-flex items-center gap-1 text-xs font-medium bg-neutral-100 text-neutral-600 rounded-full px-2.5 py-1">
                           <CheckCircle2 className="w-3 h-3 text-emerald-400" />{label}
                         </span>
@@ -321,8 +321,8 @@ export default function SubmitPage() {
                         <div className="w-10 h-10 rounded-xl bg-neutral-100 flex items-center justify-center mx-auto mb-3">
                           <Upload className="w-4 h-4 text-neutral-400" />
                         </div>
-                        <p className="text-sm font-medium text-neutral-700">Drop your file here</p>
-                        <p className="text-xs text-neutral-400 mt-1">or click to browse — PDF, JPG, PNG up to 5MB</p>
+                        <p className="text-sm font-medium text-neutral-700">drop your file here</p>
+                        <p className="text-xs text-neutral-400 mt-1">or click to browse — pdf, jpg, png up to 5mb</p>
                       </div>
                     ) : (
                       <div className="space-y-2">
@@ -330,16 +330,16 @@ export default function SubmitPage() {
                           <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium text-neutral-900 truncate">{file.name}</p>
-                            <p className="text-xs text-neutral-400">{slipR2Key ? "Uploaded · awaiting admin review" : "Ready to upload"}</p>
+                            <p className="text-xs text-neutral-400">{slipR2Key ? "uploaded · awaiting admin review" : "ready to upload"}</p>
                           </div>
                           {redacted === true && (
                             <span className="flex items-center gap-1 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5 flex-shrink-0">
-                              <ShieldCheck className="w-3 h-3" /> Redacted
+                              <ShieldCheck className="w-3 h-3" /> redacted
                             </span>
                           )}
                           {redacted === false && (
                             <span className="flex items-center gap-1 text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5 flex-shrink-0">
-                              <AlertTriangle className="w-3 h-3" /> No redaction
+                              <AlertTriangle className="w-3 h-3" /> no redaction
                             </span>
                           )}
                           <button onClick={() => { setFile(null); setOriginalFile(null); setSlipR2Key(null); setRedacted(null); }} className="text-neutral-400 hover:text-neutral-600 transition-colors">
@@ -350,7 +350,7 @@ export default function SubmitPage() {
                           onClick={() => setPendingFile(originalFile)}
                           className="w-full text-xs text-neutral-500 hover:text-neutral-800 transition-colors py-1"
                         >
-                          Re-open redaction editor
+                          re-open redaction editor
                         </button>
                       </div>
                     )}
@@ -371,19 +371,19 @@ export default function SubmitPage() {
                 {/* Step 2 */}
                 {step === 2 && (
                   <div>
-                    <h2 className="text-base font-medium mb-0.5">Company & role</h2>
-                    <p className="text-sm text-neutral-400 mb-5">Tell us where you work and what you do.</p>
+                    <h2 className="text-base font-medium mb-0.5">company & role</h2>
+                    <p className="text-sm text-neutral-400 mb-5">tell us where you work and what you do.</p>
                     <div className="space-y-4">
                       <div className="grid gap-1.5">
-                        <label className={labelCls}>Company name</label>
-                        <input className={inputCls} placeholder="e.g. Motive, Arbisoft, Systems Ltd…" value={companyName} onChange={(e) => setCompanyName(e.target.value)} />
+                        <label className={labelCls}>company name</label>
+                        <input className={inputCls} placeholder="e.g. motive, arbisoft, systems ltd…" value={companyName} onChange={(e) => setCompanyName(e.target.value)} />
                       </div>
                       <div className="grid gap-1.5">
-                        <label className={labelCls}>Job title</label>
-                        <input className={inputCls} placeholder="e.g. Senior Software Engineer, Product Manager…" value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} />
+                        <label className={labelCls}>job title</label>
+                        <input className={inputCls} placeholder="e.g. senior software engineer, product manager…" value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} />
                       </div>
                       <div className="grid gap-2">
-                        <label className={labelCls}>Level</label>
+                        <label className={labelCls}>level</label>
                         <div className="flex flex-wrap gap-2">
                           {LEVELS.map((l) => (
                             <button key={l.id} onClick={() => setLevel(l.id)} className={`px-3.5 py-2 rounded-lg border text-sm transition-all ${level === l.id ? pillActive : pillIdle}`}>
@@ -395,11 +395,11 @@ export default function SubmitPage() {
                       </div>
                       <div className="grid grid-cols-2 gap-3">
                         <div className="grid gap-1.5">
-                          <label className={labelCls}>City</label>
-                          <input className={inputCls} placeholder="Lahore, Karachi…" value={city} onChange={(e) => setCity(e.target.value)} />
+                          <label className={labelCls}>city</label>
+                          <input className={inputCls} placeholder="lahore, karachi…" value={city} onChange={(e) => setCity(e.target.value)} />
                         </div>
                         <div className="grid gap-1.5">
-                          <label className={labelCls}>Work type</label>
+                          <label className={labelCls}>work type</label>
                           <div className="flex gap-1.5">
                             {WORK_TYPES.map((w) => (
                               <button key={w} onClick={() => setWorkType(w)} className={`flex-1 h-9 rounded-lg border text-xs font-medium transition-all ${workType === w ? pillActive : pillIdle}`}>{w}</button>
@@ -414,11 +414,11 @@ export default function SubmitPage() {
                 {/* Step 3 */}
                 {step === 3 && (
                   <div>
-                    <h2 className="text-base font-medium mb-0.5">Compensation & background</h2>
-                    <p className="text-sm text-neutral-400 mb-5">Your salary and professional background.</p>
+                    <h2 className="text-base font-medium mb-0.5">compensation & background</h2>
+                    <p className="text-sm text-neutral-400 mb-5">your salary and professional background.</p>
                     <div className="space-y-4">
                       <div className="grid gap-1.5">
-                        <label className={labelCls}>Currency</label>
+                        <label className={labelCls}>currency</label>
                         <div className="flex gap-2">
                           {CURRENCIES.map((c) => (
                             <button key={c} onClick={() => setCurrency(c)} className={`px-4 h-9 rounded-lg border text-sm font-medium transition-all ${currency === c ? pillActive : pillIdle}`}>{c}</button>
@@ -426,7 +426,7 @@ export default function SubmitPage() {
                         </div>
                       </div>
                       <div className="grid gap-1.5">
-                        <label className={labelCls}>Monthly salary</label>
+                        <label className={labelCls}>monthly salary</label>
                         <div className="relative">
                           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-neutral-400 font-medium pointer-events-none">{currency}</span>
                           <input className={`${inputCls} pl-14 font-mono`} placeholder="450,000" inputMode="numeric" value={salary} onChange={(e) => setSalary(e.target.value)} />
@@ -434,13 +434,13 @@ export default function SubmitPage() {
                       </div>
                       <div className="grid grid-cols-2 gap-3">
                         <div className="grid gap-1.5">
-                          <label className={labelCls}>Years of experience</label>
+                          <label className={labelCls}>years of experience</label>
                           <input type="number" min="0" max="50" className={inputCls} placeholder="4" value={yearsExp} onChange={(e) => setYearsExp(e.target.value)} />
                         </div>
                         <div className="grid gap-1.5">
-                          <label className={labelCls}>Education</label>
+                          <label className={labelCls}>education</label>
                           <select className={`${inputCls} text-neutral-700`} value={education} onChange={(e) => setEducation(e.target.value)}>
-                            <option value="">Select…</option>
+                            <option value="">select…</option>
                             {EDUCATION.map((e) => <option key={e}>{e}</option>)}
                           </select>
                         </div>
@@ -453,26 +453,26 @@ export default function SubmitPage() {
                 {step === 4 && (
                   <div>
                     <h2 className="text-base font-medium mb-0.5">
-                      {submissionType === "new_offer" ? "Offer details" : submissionType === "salary_increase" ? "Increase details" : "A few more details"}
+                      {submissionType === "new_offer" ? "offer details" : submissionType === "salary_increase" ? "increase details" : "a few more details"}
                     </h2>
-                    <p className="text-sm text-neutral-400 mb-5">Help others understand the full context.</p>
+                    <p className="text-sm text-neutral-400 mb-5">help others understand the full context.</p>
                     <div className="space-y-4">
                       {submissionType === "new_offer" && (
                         <>
                           <div className="grid gap-1.5">
-                            <label className={labelCls}>Offer date</label>
+                            <label className={labelCls}>offer date</label>
                             <input type="date" className={`${inputCls} text-neutral-700`} value={offerDate} onChange={(e) => setOfferDate(e.target.value)} />
                           </div>
                           <div className="grid gap-2">
-                            <label className={labelCls}>Did you negotiate?</label>
+                            <label className={labelCls}>did you negotiate?</label>
                             <div className="flex gap-2">
-                              {["Yes", "No"].map((v) => (
-                                <button key={v} onClick={() => setNegotiated(v === "Yes")} className={`px-5 h-9 rounded-lg border text-sm font-medium transition-all ${negotiated === (v === "Yes") ? pillActive : pillIdle}`}>{v}</button>
+                              {["yes", "no"].map((v) => (
+                                <button key={v} onClick={() => setNegotiated(v === "yes")} className={`px-5 h-9 rounded-lg border text-sm font-medium transition-all ${negotiated === (v === "yes") ? pillActive : pillIdle}`}>{v}</button>
                               ))}
                             </div>
                           </div>
                           <div className="grid gap-2">
-                            <label className={labelCls}>How did you find this role?</label>
+                            <label className={labelCls}>how did you find this role?</label>
                             <div className="flex flex-wrap gap-2">
                               {HOW_FOUND.map((h) => (
                                 <button key={h} onClick={() => setHowFound(h)} className={`px-3 h-8 rounded-lg border text-xs font-medium transition-all ${howFound === h ? pillActive : pillIdle}`}>{h}</button>
@@ -484,14 +484,14 @@ export default function SubmitPage() {
                       {submissionType === "salary_increase" && (
                         <>
                           <div className="grid gap-1.5">
-                            <label className={labelCls}>Previous monthly salary</label>
+                            <label className={labelCls}>previous monthly salary</label>
                             <div className="relative">
                               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-neutral-400 font-medium pointer-events-none">{currency}</span>
                               <input className={`${inputCls} pl-14 font-mono`} placeholder="350,000" inputMode="numeric" value={prevSalary} onChange={(e) => setPrevSalary(e.target.value)} />
                             </div>
                           </div>
                           <div className="grid gap-2">
-                            <label className={labelCls}>Reason for increase</label>
+                            <label className={labelCls}>reason for increase</label>
                             <div className="flex flex-wrap gap-2">
                               {INC_REASONS.map((r) => (
                                 <button key={r} onClick={() => setIncReason(r)} className={`px-3 h-8 rounded-lg border text-xs font-medium transition-all ${incReason === r ? pillActive : pillIdle}`}>{r}</button>
@@ -499,7 +499,7 @@ export default function SubmitPage() {
                             </div>
                           </div>
                           <div className="grid gap-1.5">
-                            <label className={labelCls}>Years at company</label>
+                            <label className={labelCls}>years at company</label>
                             <input type="number" min="0" max="50" className={inputCls} placeholder="2" value={yearsAtCompany} onChange={(e) => setYearsAtCompany(e.target.value)} />
                           </div>
                         </>
@@ -509,8 +509,8 @@ export default function SubmitPage() {
                           <div className="w-10 h-10 rounded-full bg-[#E4FF70] flex items-center justify-center mx-auto">
                             <CheckCircle2 className="w-5 h-5 text-neutral-900" />
                           </div>
-                          <p className="text-sm font-medium text-neutral-900">You&apos;re all set</p>
-                          <p className="text-xs text-neutral-400">Review your details and hit submit below.</p>
+                          <p className="text-sm font-medium text-neutral-900">you&apos;re all set</p>
+                          <p className="text-xs text-neutral-400">review your details and hit submit below.</p>
                         </div>
                       )}
                     </div>
@@ -528,7 +528,7 @@ export default function SubmitPage() {
                   disabled={step === 0 || uploading || submitting}
                   className="flex items-center gap-1.5 text-sm text-neutral-400 hover:text-neutral-700 disabled:opacity-30 transition-colors"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" /> Back
+                  <ArrowLeft className="w-3.5 h-3.5" /> back
                 </button>
                 <span className="text-xs text-neutral-400">{step + 1} / {STEPS.length}</span>
                 {step < STEPS.length - 1 ? (
@@ -537,7 +537,7 @@ export default function SubmitPage() {
                     disabled={!canContinue || uploading}
                     className="flex items-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-sm font-semibold rounded-lg hover:bg-neutral-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                   >
-                    {uploading ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Uploading…</> : <>Continue <ArrowRight className="w-3.5 h-3.5" /></>}
+                    {uploading ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> uploading…</> : <>continue <ArrowRight className="w-3.5 h-3.5" /></>}
                   </button>
                 ) : (
                   <button
@@ -545,14 +545,14 @@ export default function SubmitPage() {
                     disabled={submitting}
                     className="flex items-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-sm font-semibold rounded-lg hover:bg-neutral-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                   >
-                    {submitting ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Submitting…</> : <>Submit <CheckCircle2 className="w-3.5 h-3.5" /></>}
+                    {submitting ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> submitting…</> : <>submit <CheckCircle2 className="w-3.5 h-3.5" /></>}
                   </button>
                 )}
               </div>
             </div>
 
             <p className="text-xs text-neutral-400 mt-5 max-w-2xl">
-              Reviewed within 24h · You&apos;ll get an email once approved
+              reviewed within 24h · you&apos;ll get an email once approved
             </p>
           </>
         ) : (
@@ -562,12 +562,12 @@ export default function SubmitPage() {
               <div className="w-12 h-12 rounded-full bg-[#E4FF70] flex items-center justify-center mx-auto mb-4">
                 <CheckCircle2 className="w-6 h-6 text-neutral-900" />
               </div>
-              <h2 className="text-lg font-semibold text-neutral-900">Submission received!</h2>
-              <p className="text-sm text-neutral-400 mt-1.5 mb-8">Your salary slip is under review. We&apos;ll email you once it&apos;s approved — usually within 24 hours.</p>
+              <h2 className="text-lg font-semibold text-neutral-900">submission received!</h2>
+              <p className="text-sm text-neutral-400 mt-1.5 mb-8">your salary slip is under review. we&apos;ll email you once it&apos;s approved — usually within 24 hours.</p>
 
               <div className="border-t border-neutral-100 pt-6 text-left">
-                <p className="text-sm font-medium text-neutral-900 mb-1">Get weekly salary insights</p>
-                <p className="text-xs text-neutral-400 mb-4">Median salaries by role, city, and company — every week.</p>
+                <p className="text-sm font-medium text-neutral-900 mb-1">get weekly salary insights</p>
+                <p className="text-xs text-neutral-400 mb-4">median salaries by role, city, and company — every week.</p>
                 {!subscribed ? (
                   <div className="flex gap-2">
                     <input
@@ -582,11 +582,11 @@ export default function SubmitPage() {
                       disabled={!subscribeEmail || subscribing}
                       className="px-4 h-9 bg-neutral-900 text-white text-sm font-semibold rounded-lg hover:bg-neutral-700 disabled:opacity-40 transition-colors whitespace-nowrap"
                     >
-                      {subscribing ? "…" : "Subscribe"}
+                      {subscribing ? "…" : "subscribe"}
                     </button>
                   </div>
                 ) : (
-                  <p className="text-sm text-emerald-600 font-medium">✓ You&apos;re subscribed</p>
+                  <p className="text-sm text-emerald-600 font-medium">✓ you&apos;re subscribed</p>
                 )}
               </div>
 
@@ -594,7 +594,7 @@ export default function SubmitPage() {
                 onClick={() => router.push("/")}
                 className="mt-6 w-full flex items-center justify-center gap-1.5 px-4 py-2.5 bg-neutral-100 text-neutral-700 text-sm font-semibold rounded-lg hover:bg-neutral-200 transition-colors"
               >
-                Back to leaderboard <ArrowRight className="w-3.5 h-3.5" />
+                back to leaderboard <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>

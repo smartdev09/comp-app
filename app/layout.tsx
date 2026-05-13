@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque } from "next/font/google";
+import { Bricolage_Grotesque, Newsreader } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { GoogleAnalytics } from "@/components/google-analytics";
 import { ScrollTracker } from "@/components/scroll-tracker";
@@ -11,8 +11,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — Know what you're worth`,
-    template: `%s — ${SITE_NAME}`,
+    default: `${SITE_NAME} — Know What You're Worth`,
+    template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
   openGraph: {
@@ -20,13 +20,13 @@ export const metadata: Metadata = {
     locale: "en_PK",
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: `${SITE_NAME} — Know what you're worth`,
+    title: `${SITE_NAME} — Know What You're Worth`,
     description: SITE_DESCRIPTION,
     images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: SITE_NAME }],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} — Know what you're worth`,
+    title: `${SITE_NAME} — Know What You're Worth`,
     description: SITE_DESCRIPTION,
     images: ["/opengraph-image.png"],
   },
@@ -47,6 +47,13 @@ const bricolage = Bricolage_Grotesque({
   weight: ["400", "500", "600", "700"],
 });
 
+const newsreader = Newsreader({
+  variable: "--font-serif",
+  display: "swap",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -54,7 +61,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${bricolage.variable} font-[family-name:var(--font-bricolage)] antialiased`}>
+      <body className={`${bricolage.variable} ${newsreader.variable} font-[family-name:var(--font-bricolage)] antialiased`}>
         <GoogleAnalytics />
         <ScrollTracker />
         <PostHogIdentify />

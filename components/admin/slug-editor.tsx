@@ -35,7 +35,7 @@ export function SlugEditor({
       setEditing(false);
     } else {
       const data = await res.json();
-      setError(data.error ?? "Failed to save");
+      setError(data.error ?? "failed to save");
     }
     setSaving(false);
   }
@@ -73,7 +73,7 @@ export function SlugEditor({
           disabled={saving || !slug}
           className="text-xs px-2 py-0.5 bg-neutral-900 text-white rounded disabled:opacity-50"
         >
-          {saving ? "Saving…" : "Save"}
+          {saving ? "saving…" : "save"}
         </button>
         <button
           onClick={() => { setEditing(false); setSlug(initialSlug); }}

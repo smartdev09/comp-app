@@ -20,10 +20,10 @@ import {
 } from "@/lib/seo";
 
 const LEVEL_LABEL: Record<string, string> = {
-  junior: "Junior", mid: "Mid", senior: "Senior", staff: "Staff", principal: "Principal",
+  junior: "junior", mid: "mid", senior: "senior", staff: "staff", principal: "principal",
 };
 const WORK_TYPE_LABEL: Record<string, string> = {
-  remote: "Remote", hybrid: "Hybrid", on_site: "On-site",
+  remote: "remote", hybrid: "hybrid", on_site: "on-site",
 };
 
 function getInitials(name: string) {
@@ -49,7 +49,7 @@ export async function generateMetadata({
     .eq("slug", slug)
     .single();
 
-  if (!industry) return { title: "Industry not found" };
+  if (!industry) return { title: "Industry Not Found" };
 
   const { data: cis } = await supabase
     .from("company_industries")
@@ -151,7 +151,7 @@ export default async function IndustryPage({
   const companyBreakdown = computeNamedBreakdown(
     submissions.map((s) => {
       const co = Array.isArray(s.companies) ? s.companies[0] : s.companies;
-      return { ...s, name: co?.canonical_name ?? "Unknown" };
+      return { ...s, name: co?.canonical_name ?? "unknown" };
     }),
   );
 
@@ -189,7 +189,7 @@ export default async function IndustryPage({
       <section className="w-full pt-12 pb-10">
         <div className="mx-auto max-w-5xl px-6">
           <h1 className="text-4xl font-bold tracking-tight text-neutral-900 leading-tight">
-            {industry.name} Salaries in Pakistan {year}
+            {industry.name} salaries in pakistan {year}
           </h1>
           {agg ? (
             <p className="text-neutral-400 mt-2">
@@ -197,7 +197,7 @@ export default async function IndustryPage({
             </p>
           ) : (
             <p className="text-neutral-400 mt-2">No verified salaries yet in this industry.</p>
-          )}
+          )}  
         </div>
       </section>
 
@@ -243,28 +243,28 @@ export default async function IndustryPage({
       {submissions.length === 0 && (
         <section className="mx-auto w-full max-w-5xl px-6 pb-10">
           <div className="border border-neutral-200 rounded-xl px-6 py-12 text-center">
-            <p className="text-sm text-neutral-400">No approved submissions yet for {industry.name} companies.</p>
+            <p className="text-sm text-neutral-400">no approved submissions yet for {industry.name} companies.</p>
             <Link href="/submit" className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-sm font-semibold rounded-lg hover:bg-neutral-700 transition-colors">
-              Submit yours <ArrowRight className="w-3.5 h-3.5" />
+              submit yours <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </section>
       )}
       {submissions.length > 0 && (
         <section className="mx-auto w-full max-w-5xl px-6 pb-10 flex-1">
-          <p className="text-sm font-medium text-neutral-900 mb-4">Recent salaries</p>
+          <p className="text-sm font-medium text-neutral-900 mb-4">recent salaries</p>
           <div className="border border-neutral-200 rounded-xl overflow-hidden">
             <div className="overflow-x-auto">
               <div className="min-w-[680px]">
                 <div className="grid grid-cols-12 gap-4 px-5 py-2.5 border-b border-[#c8e83a]/60 bg-[#E4FF70]/80">
                   {[
-                    { label: "Company & Role", span: "col-span-4" },
-                    { label: "Level", span: "col-span-2" },
-                    { label: "Location", span: "col-span-2" },
-                    { label: "Work type", span: "col-span-2" },
-                    { label: "Monthly", span: "col-span-2 text-right" },
+                    { label: "company & role", span: "col-span-4" },
+                    { label: "level", span: "col-span-2" },
+                    { label: "location", span: "col-span-2" },
+                    { label: "work type", span: "col-span-2" },
+                    { label: "monthly", span: "col-span-2 text-right" },
                   ].map(({ label, span }) => (
-                    <div key={label} className={`${span} text-[11px] font-medium text-neutral-500 uppercase tracking-wider`}>
+                    <div key={label} className={`${span} text-[11px] font-medium text-neutral-500 tracking-wider`}>
                       {label}
                     </div>
                   ))}
@@ -347,14 +347,14 @@ export default async function IndustryPage({
                             {lockedCount} {lockedCount === 1 ? "salary" : "salaries"} locked
                           </p>
                           <p className="text-xs text-neutral-400 mt-1 leading-relaxed">
-                            Submit your salary to unlock everything for 1 year.
+                            submit your salary to unlock everything for 1 year.
                           </p>
                         </div>
                         <Link
                           href="/submit"
                           className="w-full flex items-center justify-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-sm font-semibold rounded-lg hover:bg-neutral-700 transition-colors"
                         >
-                          Submit & unlock <ArrowRight className="w-3.5 h-3.5" />
+                          submit & unlock <ArrowRight className="w-3.5 h-3.5" />
                         </Link>
                       </div>
                     </div>
@@ -378,8 +378,8 @@ export default async function IndustryPage({
       {/* Internal linking — roles found in this industry */}
       {(industryRoles ?? []).length > 0 && (
         <section className="mx-auto w-full max-w-5xl px-6 pt-12 pb-16">
-          <h2 className="text-base font-semibold text-neutral-900 mb-1">Roles in {industry.name}</h2>
-          <p className="text-sm text-neutral-400 mb-5">Browse salary data by role within this industry</p>
+          <h2 className="text-base font-semibold text-neutral-900 mb-1">roles in {industry.name}</h2>
+          <p className="text-sm text-neutral-400 mb-5">browse salary data by role within this industry</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {(industryRoles ?? []).map((r) => (
               <Link

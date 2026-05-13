@@ -11,6 +11,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { FaqAccordion } from "@/components/faq-accordion";
 import { SalaryTable } from "@/components/salary-table";
 import { processRawRow } from "@/lib/salary-helpers";
+import { getAnonymityMaps } from "@/lib/anonymity";
 import { SITE_NAME, SITE_URL } from "@/lib/brand";
 import {
   computeAggregates,
@@ -36,7 +37,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const supabase = await createClient();
   const { data: role } = await supabase.from("roles").select("id, canonical_name").eq("slug", slug).single();
-  if (!role) return { title: "Role not found" };
+  if (!role) return { title: "Role Not Found" };
 
   const { data: stats } = await supabase
     .from("salary_submissions")
@@ -100,7 +101,7 @@ export default async function RolePage({
   const companyBreakdown = computeNamedBreakdown(
     submissions.map((s) => {
       const co = Array.isArray(s.companies) ? s.companies[0] : s.companies;
-      return { ...s, name: co?.canonical_name ?? "Unknown" };
+      return { ...s, name: co?.canonical_name ?? "unknown" };
     }),
   );
   const cityBreakdown = computeNamedBreakdown(
@@ -135,8 +136,9 @@ export default async function RolePage({
 
   const visibleRows = hasAccess ? submissions : submissions.slice(0, 1);
   const lockedCount = hasAccess ? 0 : Math.max(0, submissions.length - 1);
+  const anonMaps = await getAnonymityMaps();
   const processedRows = visibleRows.map((row) =>
-    processRawRow(row, process.env.NEXT_PUBLIC_R2_PUBLIC_URL ?? ""),
+    processRawRow(row, process.env.NEXT_PUBLIC_R2_PUBLIC_URL ?? "", anonMaps),
   );
   const year = new Date().getFullYear();
   const faqJsonLd = faqs.length ? buildFaqJsonLd(faqs) : null;
@@ -157,7 +159,7 @@ export default async function RolePage({
       <section className="w-full pt-12 pb-10">
         <div className="mx-auto max-w-5xl px-6">
           <h1 className="text-4xl font-bold tracking-tight text-neutral-900 leading-tight">
-            {role.canonical_name} Salary in Pakistan {year}
+            {role.canonical_name} Salary in pakistan {year}
           </h1>
           {agg ? (
             <p className="text-neutral-400 mt-2">
@@ -165,7 +167,7 @@ export default async function RolePage({
               {companyBreakdown.length > 0 && ` · ${companyBreakdown.length} ${companyBreakdown.length === 1 ? "company" : "companies"}`}
             </p>
           ) : (
-            <p className="text-neutral-400 mt-2">No verified salaries yet for this role.</p>
+            <p className="text-neutral-400 mt-2"> No verified salaries yet for this role.</p>
           )}
         </div>
       </section>
@@ -174,14 +176,14 @@ export default async function RolePage({
       <section className="mx-auto w-full max-w-5xl px-6 pb-10 flex-1">
         {submissions.length === 0 ? (
           <div className="border border-neutral-200 rounded-xl px-6 py-12 text-center">
-            <p className="text-sm text-neutral-400">No approved submissions yet for {role.canonical_name}.</p>
+            <p className="text-sm text-neutral-400">no approved submissions yet for {role.canonical_name}.</p>
             <Link href="/submit" className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-sm font-semibold rounded-lg hover:bg-neutral-700 transition-colors">
-              Submit yours <ArrowRight className="w-3.5 h-3.5" />
+              submit yours <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         ) : (
           <>
-            <p className="text-sm font-medium text-neutral-900 mb-4">Verified salaries</p>
+            <p className="text-sm font-medium text-neutral-900 mb-4">verified salaries</p>
             <SalaryTable
               rows={processedRows}
               lockedCount={lockedCount}
@@ -204,9 +206,9 @@ export default async function RolePage({
       {topCompanies.length > 0 && (
         <section className="mx-auto w-full max-w-5xl px-6 pt-12 pb-4">
           <h2 className="text-base font-semibold text-neutral-900 mb-1">
-            Top companies hiring {role.canonical_name}s
+            top companies hiring {role.canonical_name}s
           </h2>
-          <p className="text-sm text-neutral-400 mb-5">Companies with the most verified salaries for this role</p>
+          <p className="text-sm text-neutral-400 mb-5">companies with the most verified salaries for this role</p>
           <div className="space-y-3">
             {topCompanies.map((c) => {
               const cLogoUrl = c.logoKey
@@ -258,8 +260,8 @@ export default async function RolePage({
       {/* Other roles to explore */}
       {(allRoles ?? []).length > 0 && (
         <section className="mx-auto w-full max-w-5xl px-6 pt-10 pb-16">
-          <h2 className="text-base font-semibold text-neutral-900 mb-1">Other roles to explore</h2>
-          <p className="text-sm text-neutral-400 mb-5">Browse salary data across different roles in Pakistan</p>
+          <h2 className="text-base font-semibold text-neutral-900 mb-1">other roles to explore</h2>
+          <p className="text-sm text-neutral-400 mb-5">browse salary data across different roles in pakistan</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {(allRoles ?? []).map((r) => (
               <Link

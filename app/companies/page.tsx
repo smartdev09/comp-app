@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SITE_NAME, SITE_URL } from "@/lib/brand";
 import { fmt } from "@/lib/seo";
+import { ANON_THRESHOLD } from "@/lib/salary-helpers";
 
 export const revalidate = 3600;
 
@@ -124,9 +125,16 @@ export default async function CompaniesPage() {
                       {count} verified {count === 1 ? "salary" : "salaries"}
                     </p>
                   ) : (
-                    <p className="text-xs text-neutral-300 mt-0.5">No submissions yet</p>
+                    <p className="text-xs text-neutral-300 mt-0.5">no submissions yet</p>
                   )}
-                  {currencies.length > 0 && (
+                  {count > 0 && count < ANON_THRESHOLD && (
+                    <div className="mt-1.5 sm:hidden">
+                      <span className="text-xs font-medium text-neutral-400 bg-neutral-100 px-2.5 py-0.5 rounded-full whitespace-nowrap">
+                        range hidden for anonymity
+                      </span>
+                    </div>
+                  )}
+                  {count >= ANON_THRESHOLD && currencies.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 mt-1.5 sm:hidden">
                       {currencies.map((cur) => {
                         const range = rangeMap.get(`${c.id}:${cur}`)!;
@@ -139,7 +147,14 @@ export default async function CompaniesPage() {
                     </div>
                   )}
                 </div>
-                {currencies.length > 0 && (
+                {count > 0 && count < ANON_THRESHOLD && (
+                  <div className="hidden sm:flex flex-shrink-0">
+                    <span className="text-sm font-medium text-neutral-400 bg-neutral-100 px-3 py-1 rounded-full whitespace-nowrap">
+                      range hidden for anonymity
+                    </span>
+                  </div>
+                )}
+                {count >= ANON_THRESHOLD && currencies.length > 0 && (
                   <div className="hidden sm:flex flex-wrap gap-1.5 flex-shrink-0">
                     {currencies.map((cur) => {
                       const range = rangeMap.get(`${c.id}:${cur}`)!;

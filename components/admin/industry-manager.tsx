@@ -27,13 +27,13 @@ export function IndustryManager({ initialIndustries }: { initialIndustries: Indu
       setName("");
     } else {
       const data = await res.json();
-      setError(data.error ?? "Failed to create");
+      setError(data.error ?? "failed to create");
     }
     setCreating(false);
   }
 
   async function handleDelete(id: string) {
-    if (!confirm("Delete this industry? All company tags for it will be removed.")) return;
+    if (!confirm("delete this industry? all company tags for it will be removed.")) return;
     const res = await fetch(`/api/admin/industries/${id}`, { method: "DELETE" });
     if (res.ok) {
       setIndustries((prev) => prev.filter((i) => i.id !== id));
@@ -46,7 +46,7 @@ export function IndustryManager({ initialIndustries }: { initialIndustries: Indu
         <input
           value={name}
           onChange={(e) => { setName(e.target.value); setError(null); }}
-          placeholder="Industry name (e.g. Financial Services)"
+          placeholder="industry name (e.g. financial services)"
           className="text-sm border border-neutral-200 rounded-lg px-3 py-2 w-72 focus:outline-none focus:border-neutral-400"
         />
         <button
@@ -54,20 +54,20 @@ export function IndustryManager({ initialIndustries }: { initialIndustries: Indu
           disabled={creating || !name.trim()}
           className="text-sm px-4 py-2 bg-neutral-900 text-white rounded-lg disabled:opacity-50 hover:bg-neutral-700 transition-colors"
         >
-          {creating ? "Creating…" : "Add Industry"}
+          {creating ? "creating…" : "add industry"}
         </button>
         {error && <p className="text-sm text-red-500">{error}</p>}
       </form>
 
       <div className="border border-neutral-200 rounded-xl overflow-hidden bg-white">
-        <div className="grid grid-cols-12 gap-4 px-5 py-2.5 border-b border-neutral-100 bg-neutral-50/80 text-[11px] font-medium text-neutral-400 uppercase tracking-wider">
-          <div className="col-span-5">Name</div>
-          <div className="col-span-6">Slug (URL)</div>
+        <div className="grid grid-cols-12 gap-4 px-5 py-2.5 border-b border-neutral-100 bg-neutral-50/80 text-[11px] font-medium text-neutral-400 tracking-wider">
+          <div className="col-span-5">name</div>
+          <div className="col-span-6">slug (url)</div>
           <div className="col-span-1" />
         </div>
 
         {industries.length === 0 && (
-          <p className="text-sm text-neutral-400 py-8 text-center">No industries yet. Add one above.</p>
+          <p className="text-sm text-neutral-400 py-8 text-center">no industries yet. add one above.</p>
         )}
 
         {industries.map((industry) => (
@@ -85,7 +85,7 @@ export function IndustryManager({ initialIndustries }: { initialIndustries: Indu
               <button
                 onClick={() => handleDelete(industry.id)}
                 className="text-neutral-300 hover:text-red-500 transition-colors"
-                title="Delete industry"
+                title="delete industry"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>

@@ -14,9 +14,9 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-8 pt-6 border-t border-neutral-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-          <p className="text-xs text-neutral-400">© 2026 Takhleeq. All rights reserved.</p>
+          <p className="text-xs text-neutral-400">© 2026 takhleeq. all rights reserved.</p>
           <p className="text-xs text-neutral-400">
-            Built for Pakistani professionals. 🇵🇰
+            built for pakistani professionals. 🇵🇰
           </p>
         </div>
       </div>

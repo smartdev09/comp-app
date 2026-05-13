@@ -10,7 +10,8 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { FaqAccordion } from "@/components/faq-accordion";
 import { SalaryTable } from "@/components/salary-table";
-import { getInitials } from "@/lib/salary-helpers";
+import { getInitials, GENERIC_ROLE_LABEL, ANON_THRESHOLD } from "@/lib/salary-helpers";
+import { getAnonymityMaps } from "@/lib/anonymity";
 import { SITE_NAME, SITE_URL } from "@/lib/brand";
 import {
   computeAggregates,
@@ -41,7 +42,7 @@ export async function generateMetadata({
     .eq("slug", slug)
     .single();
 
-  if (!company) return { title: "Company not found" };
+  if (!company) return { title: "Company Not Found" };
 
   const { data: stats } = await supabase
     .from("salary_submissions")
@@ -169,8 +170,18 @@ export default async function CompanyPage({
     .map((id) => otherCompanies?.find((c) => c.id === id))
     .filter(Boolean) as { id: string; canonical_name: string; slug: string; logo_r2_key: string | null }[];
 
-  const visibleRows = hasAccess ? submissions : submissions.slice(0, 1);
+  const anonMaps = await getAnonymityMaps();
+  const baseRows = hasAccess ? submissions : submissions.slice(0, 1);
   const lockedCount = hasAccess ? 0 : Math.max(0, submissions.length - 1);
+
+  // On the company page the company identity is already revealed (it IS the page subject),
+  // so we only apply the title k-anonymity rule: hide specific titles that don't yet
+  // meet the ANON_THRESHOLD for (company, city, title).
+  const visibleRows = baseRows.map((s) => {
+    const rk = `${company.id}:${s.title}`;
+    const count = anonMaps.role[rk] ?? 0;
+    return count >= ANON_THRESHOLD ? s : { ...s, title: GENERIC_ROLE_LABEL };
+  });
 
   const logoUrl = company.logo_r2_key
     ? `${process.env.NEXT_PUBLIC_R2_PUBLIC_URL}/${company.logo_r2_key}`
@@ -204,14 +215,14 @@ export default async function CompanyPage({
             </div>
             <div className="flex-1 min-w-0">
               <h1 className="text-4xl font-bold tracking-tight text-neutral-900 leading-tight">
-                {company.canonical_name} Salaries {year}
+                {company.canonical_name} salaries {year}
               </h1>
               {agg ? (
                 <p className="text-neutral-400 mt-1.5">
                   {agg.count} verified {agg.count === 1 ? "salary" : "salaries"} · {fmt(agg.min, agg.currency)} – {fmt(agg.max, agg.currency)}
                 </p>
               ) : (
-                <p className="text-neutral-400 mt-1.5">No verified salaries yet.</p>
+                <p className="text-neutral-400 mt-1.5">no verified salaries yet.</p>
               )}
 
               {/* Industry tags */}
@@ -237,14 +248,14 @@ export default async function CompanyPage({
       <section className="mx-auto w-full max-w-5xl px-6 pb-10 flex-1">
         {submissions.length === 0 ? (
           <div className="border border-neutral-200 rounded-xl px-6 py-12 text-center">
-            <p className="text-sm text-neutral-400">No approved submissions yet for {company.canonical_name}.</p>
+            <p className="text-sm text-neutral-400">no approved submissions yet for {company.canonical_name}.</p>
             <Link href="/submit" className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-sm font-semibold rounded-lg hover:bg-neutral-700 transition-colors">
-              Submit yours <ArrowRight className="w-3.5 h-3.5" />
+              submit yours <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         ) : (
           <>
-            <p className="text-sm font-medium text-neutral-900 mb-4">Verified salaries</p>
+            <p className="text-sm font-medium text-neutral-900 mb-4">Verified Salaries</p>
             <SalaryTable
               rows={visibleRows}
               lockedCount={lockedCount}
@@ -267,9 +278,9 @@ export default async function CompanyPage({
       {topRoles.length > 0 && (
         <section className="mx-auto w-full max-w-5xl px-6 pt-12 pb-4">
           <h2 className="text-base font-semibold text-neutral-900 mb-1">
-            Top roles at {company.canonical_name}
+            Top Roles at {company.canonical_name}
           </h2>
-          <p className="text-sm text-neutral-400 mb-5">Sorted by number of verified submissions</p>
+          <p className="text-sm text-neutral-400 mb-5">sorted by number of verified submissions</p>
           <div className="space-y-3">
             {topRoles.map((role) => {
               const inner = (
@@ -309,7 +320,7 @@ export default async function CompanyPage({
       {/* Other companies to explore */}
       {sortedOtherCompanies.length > 0 && (
         <section className="mx-auto w-full max-w-5xl px-6 pt-10 pb-16">
-          <h2 className="text-base font-semibold text-neutral-900 mb-1">Other companies to explore</h2>
+          <h2 className="text-base font-semibold text-neutral-900 mb-1">Other Companies to Explore</h2>
           <p className="text-sm text-neutral-400 mb-5">Companies with the most verified salary data</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {sortedOtherCompanies.map((c) => {

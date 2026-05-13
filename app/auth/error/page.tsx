@@ -12,7 +12,7 @@ async function ErrorContent({
   const params = await searchParams;
   return (
     <p className="text-sm text-neutral-500">
-      {params?.error ? `Error: ${params.error}` : "An unspecified error occurred."}
+      {params?.error ? `error: ${params.error}` : "an unspecified error occurred."}
     </p>
   );
 }
@@ -37,15 +37,15 @@ export default function Page({
           <Suspense fallback={null}>
             <AuthErrorTracker searchParams={searchParams} />
           </Suspense>
-          <h1 className="text-lg font-semibold text-neutral-900 mb-2">Something went wrong</h1>
-          <Suspense fallback={<p className="text-sm text-neutral-400">Loading…</p>}>
+          <h1 className="text-lg font-semibold text-neutral-900 mb-2">something went wrong</h1>
+          <Suspense fallback={<p className="text-sm text-neutral-400">loading…</p>}>
             <ErrorContent searchParams={searchParams} />
           </Suspense>
           <Link
             href="/auth/login"
             className="inline-flex items-center gap-1.5 mt-5 text-sm text-neutral-500 hover:text-neutral-900 transition-colors"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to sign in
+            <ArrowLeft className="w-3.5 h-3.5" /> back to sign in
           </Link>
         </div>
       </div>

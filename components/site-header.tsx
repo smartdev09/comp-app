@@ -20,14 +20,14 @@ export function SiteHeader() {
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#b3c953] bg-white text-sm text-black hover:border-neutral-400 hover:text-neutral-900 transition-all group"
           >
             <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse flex-shrink-0" />
-            Pakistan Layoffs Tracker
+            pakistan layoffs tracker
             <ArrowRight className="w-3.5 h-3.5 text-neutral-400 group-hover:text-neutral-700 transition-colors" />
           </Link>
           <Link href="/companies" className="text-sm text-neutral-500 hover:text-neutral-900 px-3 py-1.5 rounded-md hover:bg-neutral-100 transition-colors">
-            Companies
+            companies
           </Link>
           <Link href="/roles" className="text-sm text-neutral-500 hover:text-neutral-900 px-3 py-1.5 rounded-md hover:bg-neutral-100 transition-colors">
-            Roles
+            roles
           </Link>
           <Suspense fallback={<div className="w-16 h-7 rounded-md bg-neutral-100 animate-pulse" />}>
             <AuthNav />

@@ -3,10 +3,12 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { AnonymityModal } from "@/components/anonymity-modal";
 import { LeaderboardFilters } from "@/components/leaderboard-filters";
 import { LeaderboardPagination } from "@/components/leaderboard-pagination";
 import { SalaryTable } from "@/components/salary-table";
 import { processRawRow } from "@/lib/salary-helpers";
+import { getAnonymityMaps } from "@/lib/anonymity";
 import { createClient } from "@/lib/supabase/server";
 
 const PAGE_SIZE = 20;
@@ -62,8 +64,9 @@ async function LeaderboardSection({ q, page }: { q: string; page: number }) {
   const hasAccess = userStatus === "approved";
   const visibleRows = hasAccess ? rows : rows.slice(0, 3);
   const lockedCount = hasAccess ? 0 : Math.max(0, totalCount - 3);
+  const anonMaps = await getAnonymityMaps();
   const processedRows = visibleRows.map((row) =>
-    processRawRow(row, process.env.NEXT_PUBLIC_R2_PUBLIC_URL ?? ""),
+    processRawRow(row, process.env.NEXT_PUBLIC_R2_PUBLIC_URL ?? "", anonMaps),
   );
 
   return (
@@ -71,30 +74,30 @@ async function LeaderboardSection({ q, page }: { q: string; page: number }) {
       {userStatus === "pending" && (
         <div className="mx-auto w-full max-w-5xl px-6 mb-4">
           <div className="rounded-lg border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-800">
-            Your submission is under review — you&apos;ll get full access once approved.
+            your submission is under review — you&apos;ll get full access once approved.
           </div>
         </div>
       )}
       {userStatus === "rejected" && (
         <div className="mx-auto w-full max-w-5xl px-6 mb-4">
           <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 flex items-center justify-between gap-4">
-            <span>Your submission was rejected{rejectionReason ? `: ${rejectionReason}` : ""}.</span>
-            <Link href="/submit" className="font-semibold underline underline-offset-2 whitespace-nowrap">Resubmit →</Link>
+            <span>your submission was rejected{rejectionReason ? `: ${rejectionReason}` : ""}.</span>
+            <Link href="/submit" className="font-semibold underline underline-offset-2 whitespace-nowrap">resubmit →</Link>
           </div>
         </div>
       )}
       {userStatus === "expired" && (
         <div className="mx-auto w-full max-w-5xl px-6 mb-4">
           <div className="rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm text-neutral-700 flex items-center justify-between gap-4">
-            <span>Your 12-month access has expired.</span>
-            <Link href="/submit" className="font-semibold underline underline-offset-2 whitespace-nowrap">Resubmit to unlock →</Link>
+            <span>your 12-month access has expired.</span>
+            <Link href="/submit" className="font-semibold underline underline-offset-2 whitespace-nowrap">resubmit to unlock →</Link>
           </div>
         </div>
       )}
 
       <section id="leaderboard" className="mx-auto w-full max-w-5xl px-6 pb-24 flex-1">
         <div className="hidden sm:flex items-center justify-between mb-4">
-          <p className="text-sm font-medium text-neutral-900">Recent submissions</p>
+          <p className="text-sm font-medium text-neutral-900">recent submissions</p>
         </div>
         {hasAccess && <LeaderboardFilters q={q} />}
 
@@ -139,13 +142,13 @@ async function AnnouncementBanner() {
   return (
     <div className="w-full bg-[#E4FF70] px-4 py-2.5 flex items-center justify-center gap-3 text-sm text-neutral-900">
       <span>
-        <span className="font-semibold">Nectar Social, All3D, Neo Worlder and Turing</span> are paying in USD.
+        <span className="font-semibold">nectar social, all3d, neo worlder and turing</span> are paying in usd.
       </span>
       <Link
         href="/submit"
         className="inline-flex items-center gap-1 font-semibold bg-neutral-900 text-[#E4FF70] px-3 py-0.5 rounded-full text-xs hover:bg-neutral-700 transition-colors whitespace-nowrap"
       >
-        Submit to unlock <ArrowRight className="w-3 h-3" />
+        submit to unlock <ArrowRight className="w-3 h-3" />
       </Link>
     </div>
   );
@@ -204,16 +207,21 @@ export default async function Home({
               className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#b3c953] bg-white text-sm text-black transition-all group"
             >
               <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse flex-shrink-0" />
-              Pakistan Layoffs Tracker
+              pakistan layoffs tracker
               <ArrowRight className="w-3.5 h-3.5 text-neutral-400 group-hover:text-neutral-700 transition-colors" />
             </Link>
           </div>
           <h1 className="text-5xl sm:text-6xl font-bold tracking-tight text-neutral-900 leading-[1.08] mb-2">
-            Know what you&apos;re worth.
+          navigate salary negotiations with confidence
           </h1>
-          <p className="text-lg text-neutral-400 max-w-md leading-relaxed">
-            Insights on companies, and salaries. <span className="text-black">All verified!</span>
-          </p>
+            <p className="text-lg leading-relaxed">
+              when no one shares their salary, employers have the upper hand. know how high you can reasonably go up to during negotiations!
+            </p>
+          <AnonymityModal />
+
+         
+
+          
      
         </div>
       </section>

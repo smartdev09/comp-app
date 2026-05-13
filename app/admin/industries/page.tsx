@@ -16,12 +16,12 @@ export default function AdminIndustriesPage() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-lg font-semibold text-neutral-900">Industries</h1>
+        <h1 className="text-lg font-semibold text-neutral-900">industries</h1>
         <p className="text-sm text-neutral-400 mt-1">
           Create industries here, then tag companies from the Companies page.
         </p>
       </div>
-      <Suspense fallback={<div className="text-sm text-neutral-400">Loading…</div>}>
+      <Suspense fallback={<div className="text-sm text-neutral-400">loading…</div>}>
         <IndustriesContent />
       </Suspense>
     </div>
