@@ -2,7 +2,7 @@ import { SITE_NAME } from "@/lib/brand";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-neutral-100 bg-white mt-auto">
+    <footer className="border-t border-neutral-200 bg-[#f5f4ed] mt-auto">
       <div className="mx-auto max-w-5xl px-6 py-10">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           {/* Brand */}

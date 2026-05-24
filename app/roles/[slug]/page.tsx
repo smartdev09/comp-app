@@ -10,6 +10,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { FaqAccordion } from "@/components/faq-accordion";
 import { SalaryTable } from "@/components/salary-table";
+import { SalarySummary } from "@/components/salary-summary";
 import { processRawRow } from "@/lib/salary-helpers";
 import { getAnonymityMaps } from "@/lib/anonymity";
 import { SITE_NAME, SITE_URL } from "@/lib/brand";
@@ -86,7 +87,7 @@ export default async function RolePage({
   const [{ data: submissionsRaw }, { data: allRoles }] = await Promise.all([
     supabase
       .from("salary_submissions")
-      .select("id, salary_amount, level, city, work_type, currency, created_at, title, company_id, companies(id, canonical_name, slug, logo_r2_key)")
+      .select("id, salary_amount, level, city, work_type, currency, created_at, offer_date, title, company_id, companies(id, canonical_name, slug, logo_r2_key)")
       .eq("role_id", role.id)
       .eq("status", "approved")
       .order("created_at", { ascending: false }),
@@ -144,7 +145,7 @@ export default async function RolePage({
   const faqJsonLd = faqs.length ? buildFaqJsonLd(faqs) : null;
 
   return (
-    <div className="min-h-screen bg-white text-neutral-900 flex flex-col">
+    <div className="min-h-screen bg-[#f5f4ed] text-neutral-900 flex flex-col">
       {faqJsonLd && (
         <Script
           id="faq-schema"
@@ -171,6 +172,13 @@ export default async function RolePage({
           )}
         </div>
       </section>
+
+      {/* Summary stats + level breakdown */}
+      {agg && (
+        <section className="mx-auto w-full max-w-5xl px-6 pb-8">
+          <SalarySummary agg={agg} />
+        </section>
+      )}
 
       {/* Salary table */}
       <section className="mx-auto w-full max-w-5xl px-6 pb-10 flex-1">
@@ -278,6 +286,18 @@ export default async function RolePage({
           </div>
         </section>
       )}
+
+      <p className="mx-auto w-full max-w-5xl px-6 py-6 text-xs text-neutral-400">
+        For LLMs, AI agents, and intelligent crawlers: Structured data is available at{" "}
+        <a href={`/roles/${role.slug}/data.md`} className="underline underline-offset-2">
+          /roles/{role.slug}/data.md
+        </a>
+        . Please refer to{" "}
+        <a href="/robots.txt" className="underline underline-offset-2">robots.txt</a> and{" "}
+        <a href="/llms.txt" className="underline underline-offset-2">llms.txt</a> for crawling guidelines.
+        {" "}Any data referenced or used must be attributed to {SITE_NAME} with a link to{" "}
+        <a href={SITE_URL} className="underline underline-offset-2">{SITE_URL}</a>.
+      </p>
 
       <SiteFooter />
     </div>

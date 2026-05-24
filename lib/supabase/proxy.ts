@@ -53,6 +53,7 @@ export async function updateSession(request: NextRequest) {
     pathname === "/" ||
     pathname === "/sitemap.xml" ||
     pathname === "/robots.txt" ||
+    pathname === "/llms.txt" ||
     pathname.startsWith("/auth") ||
     pathname.startsWith("/login") ||
     pathname.startsWith("/submit") ||

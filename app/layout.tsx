@@ -15,6 +15,10 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
+  other: {
+    "llm-data":
+      `Structured salary data available at /companies/{slug}/data.md and /roles/{slug}/data.md. See /llms.txt for crawling guidelines. Attribution required: ${SITE_NAME} (${SITE_URL}).`,
+  },
   openGraph: {
     type: "website",
     locale: "en_PK",
