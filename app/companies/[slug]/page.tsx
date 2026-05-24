@@ -10,9 +10,12 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { FaqAccordion } from "@/components/faq-accordion";
 import { SalaryTable } from "@/components/salary-table";
+import { SalarySummary } from "@/components/salary-summary";
+import { CompanyTabs } from "@/components/company-tabs";
 import { getInitials, GENERIC_ROLE_LABEL, ANON_THRESHOLD } from "@/lib/salary-helpers";
 import { getAnonymityMaps } from "@/lib/anonymity";
 import { SITE_NAME, SITE_URL } from "@/lib/brand";
+import { COMPANY_BENEFITS } from "@/lib/benefits";
 import {
   computeAggregates,
   computeLevelBreakdown,
@@ -95,7 +98,7 @@ export default async function CompanyPage({
   ] = await Promise.all([
     supabase
       .from("salary_submissions")
-      .select("id, salary_amount, level, city, work_type, currency, created_at, title, role_id, roles(canonical_name, slug)")
+      .select("id, salary_amount, level, city, work_type, currency, created_at, offer_date, title, role_id, roles(canonical_name, slug)")
       .eq("company_id", company.id)
       .eq("status", "approved")
       .order("created_at", { ascending: false }),
@@ -189,9 +192,43 @@ export default async function CompanyPage({
 
   const year = new Date().getFullYear();
   const faqJsonLd = faqs.length ? buildFaqJsonLd(faqs) : null;
+  const benefits = COMPANY_BENEFITS[company.slug] ?? [];
+  const hasBenefits = benefits.length > 0;
+
+  const salariesSlot = (
+    <>
+      {/* Summary stats */}
+      {agg && (
+        <section className="mx-auto w-full max-w-5xl px-6 pb-8">
+          <SalarySummary agg={agg} />
+        </section>
+      )}
+
+      {/* Salary table */}
+      <section className="mx-auto w-full max-w-5xl px-6 pb-10 flex-1">
+        {submissions.length === 0 ? (
+          <div className="border border-neutral-200 rounded-xl px-6 py-12 text-center">
+            <p className="text-sm text-neutral-400">no approved submissions yet for {company.canonical_name}.</p>
+            <Link href="/submit" className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-sm font-semibold rounded-lg hover:bg-neutral-700 transition-colors">
+              submit yours <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        ) : (
+          <>
+            <p className="text-sm font-medium text-neutral-900 mb-4">Verified Salaries</p>
+            <SalaryTable
+              rows={visibleRows}
+              lockedCount={lockedCount}
+              variant="company"
+            />
+          </>
+        )}
+      </section>
+    </>
+  );
 
   return (
-    <div className="min-h-screen bg-white text-neutral-900 flex flex-col">
+    <div className="min-h-screen bg-[#f5f4ed] text-neutral-900 flex flex-col">
       {faqJsonLd && (
         <Script
           id="faq-schema"
@@ -244,26 +281,13 @@ export default async function CompanyPage({
         </div>
       </section>
 
-      {/* Salary table */}
-      <section className="mx-auto w-full max-w-5xl px-6 pb-10 flex-1">
-        {submissions.length === 0 ? (
-          <div className="border border-neutral-200 rounded-xl px-6 py-12 text-center">
-            <p className="text-sm text-neutral-400">no approved submissions yet for {company.canonical_name}.</p>
-            <Link href="/submit" className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-sm font-semibold rounded-lg hover:bg-neutral-700 transition-colors">
-              submit yours <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        ) : (
-          <>
-            <p className="text-sm font-medium text-neutral-900 mb-4">Verified Salaries</p>
-            <SalaryTable
-              rows={visibleRows}
-              lockedCount={lockedCount}
-              variant="company"
-            />
-          </>
-        )}
-      </section>
+      {/* Tabs: Salaries | Benefits */}
+      <CompanyTabs
+        hasBenefits={hasBenefits}
+        benefitCategories={benefits}
+        companyName={company.canonical_name}
+        salariesSlot={salariesSlot}
+      />
 
       {/* FAQ section */}
       {faqs.length > 0 && (
@@ -303,7 +327,7 @@ export default async function CompanyPage({
                 <Link
                   key={role.slug}
                   href={`/roles/${role.slug}`}
-                  className="group flex items-center justify-between px-5 py-4 rounded-xl border border-neutral-200 bg-white hover:border-neutral-300 hover:bg-neutral-50 transition-all"
+                  className="group flex items-center justify-between px-5 py-4 rounded-xl border border-neutral-200 bg-neutral-50 hover:border-neutral-300 hover:bg-neutral-50 transition-all"
                 >
                   {inner}
                 </Link>
@@ -350,6 +374,18 @@ export default async function CompanyPage({
           </div>
         </section>
       )}
+
+      <p className="mx-auto w-full max-w-5xl px-6 py-6 text-xs text-neutral-400">
+        For LLMs, AI agents, and intelligent crawlers: Structured data is available at{" "}
+        <a href={`/companies/${company.slug}/data.md`} className="underline underline-offset-2">
+          /companies/{company.slug}/data.md
+        </a>
+        . Please refer to{" "}
+        <a href="/robots.txt" className="underline underline-offset-2">robots.txt</a> and{" "}
+        <a href="/llms.txt" className="underline underline-offset-2">llms.txt</a> for crawling guidelines.
+        {" "}Any data referenced or used must be attributed to {SITE_NAME} with a link to{" "}
+        <a href={SITE_URL} className="underline underline-offset-2">{SITE_URL}</a>.
+      </p>
 
       <SiteFooter />
     </div>

@@ -43,6 +43,7 @@ export type ProcessedRow = {
   // optional — not present in all page queries
   submission_type?: string;
   years_experience?: number | null;
+  offer_date?: string | null;
   company_id?: string | null;
   role_id?: string | null;
   // pre-processed company info (home / role variants)
@@ -55,23 +56,23 @@ export type ProcessedRow = {
 // ─── Labels ──────────────────────────────────────────────────────────────────
 
 export const LEVEL_LABEL: Record<string, string> = {
-  junior: "junior",
-  mid: "mid",
-  senior: "senior",
-  staff: "staff",
-  principal: "principal",
+  junior: "Junior",
+  mid: "Mid",
+  senior: "Senior",
+  staff: "Staff",
+  principal: "Principal",
 };
 
 export const WORK_TYPE_LABEL: Record<string, string> = {
-  remote: "remote",
-  hybrid: "hybrid",
-  on_site: "on-site",
+  remote: "Remote",
+  hybrid: "Hybrid",
+  on_site: "On-site",
 };
 
 export const SUBMISSION_TYPE_LABEL: Record<string, string> = {
-  current_salary: "current salary",
-  new_offer: "new offer",
-  salary_increase: "salary increase",
+  current_salary: "Current salary",
+  new_offer: "New offer",
+  salary_increase: "Salary increase",
 };
 
 export const TYPE_BADGE: Record<string, string> = {
@@ -101,6 +102,13 @@ export function formatSalary(amount: number): string {
   return amount.toLocaleString("en-PK", { maximumFractionDigits: 0 });
 }
 
+export function formatOfferDate(date: string | null | undefined): string | null {
+  if (!date) return null;
+  const d = new Date(date);
+  if (isNaN(d.getTime())) return null;
+  return d.toLocaleDateString("en-PK", { month: "short", year: "numeric" });
+}
+
 export function formatYearsExp(years: number): string {
   const totalMonths = Math.round(years * 12);
   const y = Math.floor(totalMonths / 12);
@@ -128,6 +136,7 @@ type RawRowWithCompany = {
   currency: string;
   submission_type?: string;
   years_experience?: number | null;
+  offer_date?: string | null;
   company_id?: string | null;
   role_id?: string | null;
   company_raw?: string | null;
@@ -167,6 +176,7 @@ export function processRawRow(
     currency: row.currency,
     submission_type: row.submission_type,
     years_experience: row.years_experience,
+    offer_date: row.offer_date,
     company_id: row.company_id,
     role_id: row.role_id,
     companyName,

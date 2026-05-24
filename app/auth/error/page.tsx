@@ -23,7 +23,7 @@ export default function Page({
   searchParams: Promise<{ error: string }>;
 }) {
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="min-h-screen bg-[#f5f4ed] flex flex-col">
       <header className="border-b border-neutral-100">
         <div className="mx-auto max-w-5xl px-6 h-14 flex items-center">
           <Link href="/" className="text-sm font-semibold tracking-tight text-neutral-900">

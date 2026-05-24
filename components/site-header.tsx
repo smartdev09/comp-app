@@ -7,7 +7,7 @@ import { ArrowRight } from "lucide-react";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50 border-b border-neutral-100 bg-white/90 backdrop-blur-sm">
+    <header className="sticky top-0 z-50 border-b border-neutral-200 bg-[#f5f4ed] backdrop-blur-sm">
       <div className="relative mx-auto max-w-5xl px-6 h-14 flex items-center justify-between">
         <Link href="/" className="text-sm font-semibold tracking-tight text-neutral-900">
           {SITE_NAME}
@@ -17,11 +17,10 @@ export function SiteHeader() {
         <nav className="hidden sm:flex items-center gap-1">
           <Link
             href="/layoffs"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#b3c953] bg-white text-sm text-black hover:border-neutral-400 hover:text-neutral-900 transition-all group"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full   text-sm text-black hover:border-neutral-400 hover:text-neutral-900 transition-all group"
           >
             <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse flex-shrink-0" />
-            pakistan layoffs tracker
-            <ArrowRight className="w-3.5 h-3.5 text-neutral-400 group-hover:text-neutral-700 transition-colors" />
+             layoffs tracker
           </Link>
           <Link href="/companies" className="text-sm text-neutral-500 hover:text-neutral-900 px-3 py-1.5 rounded-md hover:bg-neutral-100 transition-colors">
             companies

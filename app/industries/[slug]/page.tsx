@@ -174,7 +174,7 @@ export default async function IndustryPage({
   const faqJsonLd = faqs.length ? buildFaqJsonLd(faqs) : null;
 
   return (
-    <div className="min-h-screen bg-white text-neutral-900 flex flex-col">
+    <div className="min-h-screen bg-[#f5f4ed] text-neutral-900 flex flex-col">
       {faqJsonLd && (
         <Script
           id="faq-schema"

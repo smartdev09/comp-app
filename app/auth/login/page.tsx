@@ -13,7 +13,7 @@ export default async function Page({
   const { next } = await searchParams;
 
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="min-h-screen bg-[#f5f4ed] flex flex-col">
       {/* Header — same max-w and px as site header */}
       <header className="border-b border-neutral-100">
         <div className="mx-auto max-w-5xl px-6 h-14 flex items-center justify-between">

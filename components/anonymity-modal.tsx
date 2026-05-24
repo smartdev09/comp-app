@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { Shield, X, ArrowRight } from "lucide-react";
 
 export function AnonymityModal() {
   const [open, setOpen] = useState(false);
@@ -27,9 +27,16 @@ export function AnonymityModal() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="mt-4 text-left text-lg font-semibold text-neutral-900 underline underline-offset-4"
+        className="mt-6 group flex items-center gap-3 px-4 py-3 rounded-xl border border-neutral-200 bg-neutral-50 hover:border-neutral-300 hover:bg-neutral-50 transition-all max-w-sm"
       >
-        read how do we ensure anonymity
+        <div className="w-9 h-9 rounded-lg bg-[#E4FF70] flex items-center justify-center flex-shrink-0">
+          <Shield className="w-4 h-4 text-neutral-800" />
+        </div>
+        <div className="text-left">
+          <p className="text-sm font-semibold text-neutral-900">Your anonymity is protected</p>
+          <p className="text-xs text-neutral-400 mt-0.5">Read how we keep your identity safe</p>
+        </div>
+        <ArrowRight className="w-4 h-4 text-neutral-300 group-hover:text-neutral-600 ml-auto flex-shrink-0 transition-colors" />
       </button>
 
       {open && (
@@ -38,37 +45,50 @@ export function AnonymityModal() {
           onClick={() => setOpen(false)}
         >
           <div
-            className="w-full max-w-2xl rounded-2xl bg-white px-4 py-4 font-serif text-neutral-500 shadow-xl sm:px-8 sm:py-6"
+            className="w-full max-w-lg rounded-2xl bg-white shadow-xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
             aria-label="how we ensure anonymity"
           >
-            <div className="mb-4 flex items-start justify-between gap-4">
-              <h3 className="text-lg font-semibold text-neutral-900">how do we ensure anonymity?</h3>
+            {/* Header */}
+            <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-neutral-100">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-[#E4FF70] flex items-center justify-center flex-shrink-0">
+                  <Shield className="w-4 h-4 text-neutral-800" />
+                </div>
+                <h3 className="text-sm font-semibold text-neutral-900">How we protect your anonymity</h3>
+              </div>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-md p-1 text-neutral-500 hover:bg-neutral-200/60 hover:text-neutral-700 transition-colors"
-                aria-label="close anonymity modal"
+                className="rounded-md p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 transition-colors"
+                aria-label="close"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="space-y-4 leading-relaxed">
-              <p>
-                - the company name is only displayed if at least 3 people in the same city, from the same company submit compensation details.
-                until then, a generic description like <b>mid tier company</b> will be displayed.
-              </p>
-              <p>
-                - information that might help pinpointing the person sharing the compensation will be removed or changed during this review.
-              </p>
-              <p>
-                - the role you entered is only displayed if at least 3 people in the same city, with the same title, from the same company share compensation details.
-                until then, a generic description like <b>software engineer</b> is displayed.
-              </p>
-              <p>- when you upload your compensation details, you&apos;ll see a redaction tool. please redact personal information like your name, cnic, or bank details.</p>
+            {/* Body */}
+            <div className="px-5 py-5 space-y-4">
+              <div className="flex gap-3">
+                <span className="mt-0.5 w-5 h-5 rounded-full bg-[#E4FF70] flex items-center justify-center text-[11px] font-bold text-neutral-800 flex-shrink-0">1</span>
+                <p className="text-sm text-neutral-600 leading-relaxed">
+                  <span className="font-semibold text-neutral-900">Company names are hidden</span> until at least 3 people from the same company share compensation details. until then, it shows as <span className="font-medium text-neutral-800 bg-neutral-100 px-1.5 py-0.5 rounded">mid tier company</span>.
+                </p>
+              </div>
+              <div className="flex gap-3">
+                <span className="mt-0.5 w-5 h-5 rounded-full bg-[#E4FF70] flex items-center justify-center text-[11px] font-bold text-neutral-800 flex-shrink-0">2</span>
+                <p className="text-sm text-neutral-600 leading-relaxed">
+                  <span className="font-semibold text-neutral-900">Job titles are hidden</span> until at least 3 people with the same title at the same company submit. until then, it shows as <span className="font-medium text-neutral-800 bg-neutral-100 px-1.5 py-0.5 rounded">software engineer</span>.
+                </p>
+              </div>
+              <div className="flex gap-3">
+                <span className="mt-0.5 w-5 h-5 rounded-full bg-[#E4FF70] flex items-center justify-center text-[11px] font-bold text-neutral-800 flex-shrink-0">3</span>
+                <p className="text-sm text-neutral-600 leading-relaxed">
+                  <span className="font-semibold text-neutral-900">Your payslip is reviewed</span> — information that could identify you is removed before your submission is published. you can also redact your name, CNIC, and bank details yourself using the redaction tool.
+                </p>
+              </div>
             </div>
           </div>
         </div>

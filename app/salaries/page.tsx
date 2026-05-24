@@ -29,7 +29,7 @@ export default async function SalariesPage({
   let query = supabase
     .from("salary_submissions")
     .select(
-      "id, company_id, role_id, company_raw, title, level, city, work_type, submission_type, salary_amount, currency, years_experience, created_at, companies(canonical_name, logo_r2_key)",
+      "id, company_id, role_id, company_raw, title, level, city, work_type, submission_type, salary_amount, currency, years_experience, offer_date, created_at, companies(canonical_name, logo_r2_key)",
       { count: "exact" },
     )
     .eq("status", "approved")

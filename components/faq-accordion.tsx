@@ -19,7 +19,7 @@ export function FaqAccordion({ faqs, entityName, totalCount }: FaqAccordionProps
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section className="w-full bg-neutral-50 border-y border-neutral-100 py-12">
+    <section className="w-full  border-y border-neutral-100 py-12">
       <div className="mx-auto max-w-5xl px-6">
         <div className="mb-8">
           <h2 className="text-xl font-semibold text-neutral-900">

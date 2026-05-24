@@ -58,7 +58,7 @@ export default async function RolesPage() {
   const listed = [...sortedWithSubs, ...noSubs];
 
   return (
-    <div className="min-h-screen bg-white text-neutral-900 flex flex-col">
+    <div className="min-h-screen bg-[#f5f4ed] text-neutral-900 flex flex-col">
       <SiteHeader />
 
       <section className="w-full pt-12 pb-8">

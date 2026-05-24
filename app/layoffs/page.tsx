@@ -4,6 +4,7 @@ import { ExternalLink } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SITE_NAME, SITE_URL } from "@/lib/brand";
+import { LAYOFFS } from "@/lib/layoffs-data";
 
 const PAGE_URL = `${SITE_URL}/layoffs`;
 const TITLE = "Pakistan Tech & Startup Layoffs Tracker";
@@ -34,143 +35,23 @@ export const metadata: Metadata = {
   },
 };
 
-type Layoff = {
-  company: string;
-  date: string | null;
-  percent: string | null;
-  industry: string;
-  source: string | null;
-  notes: string | null;
-};
-
-const LAYOFFS: Layoff[] = [
-  {
-    company: "TX Dynamics",
-    date: "May, 2026",
-    percent: "30-40%",
-    industry: "services",
-    source: "https://www.linkedin.com/posts/yahya10shoaib_𝗦𝗮𝗱-𝗻𝗲𝘄𝘀-𝗳𝗿𝗼𝗺-𝗮-𝗽𝗹𝗮𝗰𝗲-𝗜-activity-7458557861145513984-imWQ/?utm_source=share&utm_medium=member_ios&rcm=ACoAAB-RScMBLfcyF0bkYOZlZGz2kpc8PIdtXdI",
-    notes: "",
-  },
-
-  {
-    company: "careem",
-    date: "may, 2026",
-    percent: null,
-    industry: "logistics",
-    source: "https://en.dailypakistan.com.pk/05-May-2026/careem-layoffs-intensify-after-exit-from-ride-hailing-services-in-pakistan",
-    notes: "",
-  },
-  {
-    company: "eworx international",
-    date: "feb 27, 2026",
-    percent: "40%",
-    industry: "services",
-    source: "anonymous and verified",
-    notes: "due of losing key projects, resulting in lack of funds to sustain employees.",
-  },
-  {
-    company: "sadapay",
-    date: "jul 12, 2024",
-    percent: "30%",
-    industry: "finance",
-    source:
-      "https://www.crowdfundinsider.com/2024/07/227287-fintech-sadapay-has-reportedly-announced-layoffs-while-citing-cost-cutting-measures-after-acquisition-equity-injection/",
-    notes: null,
-  },
-  {
-    company: "dastgyr",
-    date: "jan 12, 2024",
-    percent: "80%",
-    industry: "retail",
-    source: "https://wetalkstartups.com/2024/01/dastgyr-has-reportedly-laid-off-80-workforce/",
-    notes: null,
-  },
-  {
-    company: "airlift",
-    date: "jul 12, 2022",
-    percent: "100%",
-    industry: "logistics",
-    source: "https://techcrunch.com/2022/07/12/airlift-shutdown/",
-    notes: "full shutdown",
-  },
-  {
-    company: "truck it in",
-    date: "jun 1, 2022",
-    percent: "30%",
-    industry: "logistics",
-    source:
-      "https://techx.pk/truck-it-in-follows-the-airlift-and-swvl-path-laying-off-around-30-of-its-workforce/",
-    notes: null,
-  },
-  {
-    company: "airlift",
-    date: "may 25, 2022",
-    percent: "31%",
-    industry: "logistics",
-    source:
-      "https://profit.pakistantoday.com.pk/2022/05/25/airlift-closes-down-operations-in-south-africa-smaller-cities-in-pakistan-amidst-global-downturn/",
-    notes: "closed south africa & smaller city operations",
-  },
-  {
-    company: "daraz",
-    date: "feb 6, 2022",
-    percent: "11%",
-    industry: "ecommerce",
-    source:
-      "https://propakistani.pk/2023/02/06/daraz-to-layoff-11-workforce-due-to-extremely-difficult-market-conditions/",
-    notes: null,
-  },
-  {
-    company: "arbisoft",
-    date: null,
-    percent: null,
-    industry: "services",
-    source: null,
-    notes: "~500 employees laid off; source is anonymous. a year and half ago, they were at 1200 employees. currently, at ~700.",
-  },
-  {
-    company: "affinitii",
-    date: "2024",
-    percent: null,
-    industry: "services",
-    source: null,
-    notes: "~660 employees laid off globally; exact count not disclosed by company",
-  },
-  {
-    company: "vartana",
-    date: "2024",
-    percent: "100%",
-    industry: "services",
-    source: null,
-    notes: "acquired by capchase; entire staff laid off",
-  },
-  {
-    company: "slashnext",
-    date: "2024",
-    percent: "100%",
-    industry: "services",
-    source: null,
-    notes: "acquired by varonis; entire staff laid off",
-  },
-];
 
 const FAQS = [
   {
-    q: "which pakistani startup had the biggest layoffs?",
-    a: "airlift executed the largest layoffs in pakistani startup history — first cutting 31% of staff in may 2022 before shutting down entirely in july 2022. dastgyr cut 80% of its workforce in january 2024.",
+    q: "Which Pakistani startup had the biggest layoffs?",
+    a: "Airlift executed the largest layoffs in Pakistani startup history — first cutting 31% of staff in May 2022 before shutting down entirely in July 2022. Dastgyr cut 80% of its workforce in January 2024.",
   },
   {
-    q: "how many layoff events have been tracked in pakistan?",
-    a: `${LAYOFFS.length} layoff events are currently tracked on this page. the list is community-sourced and updated as new information becomes available.`,
+    q: "How many layoff events have been tracked in Pakistan?",
+    a: `${LAYOFFS.length} layoff events are currently tracked on this page. The list is community-sourced and updated as new information becomes available.`,
   },
   {
-    q: "what industries in pakistan have seen the most layoffs?",
-    a: "logistics startups (airlift, truck it in) and services/tech companies have seen the highest layoff counts. finance and ecommerce have also been affected.",
+    q: "What industries in Pakistan have seen the most layoffs?",
+    a: "Logistics startups (Airlift, Truck It In) and services/tech companies have seen the highest layoff counts. Finance and ecommerce have also been affected.",
   },
   {
-    q: "why did airlift shut down?",
-    a: "airlift cited the global economic downturn and inability to raise further funding in a difficult macro environment. the company first retrenched in may 2022 before shutting down completely in july 2022.",
+    q: "Why did airlift shut down?",
+    a: "Airlift cited the global economic downturn and inability to raise further funding in a difficult macro environment. The company first retrenched in May 2022 before shutting down completely in July 2022.",
   },
 ];
 
@@ -232,7 +113,7 @@ const faqJsonLd = {
 
 export default function LayoffsPage() {
   return (
-    <div className="min-h-screen bg-white text-neutral-900 flex flex-col">
+    <div className="min-h-screen bg-[#f5f4ed] text-neutral-900 flex flex-col">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
@@ -381,6 +262,16 @@ export default function LayoffsPage() {
           </div>
         </section>
       </section>
+
+      <p className="mx-auto w-full max-w-5xl px-6 py-6 text-xs text-neutral-400">
+        For LLMs, AI agents, and intelligent crawlers: Structured data is available at{" "}
+        <a href="/layoffs/data.md" className="underline underline-offset-2">/layoffs/data.md</a>.
+        {" "}Please refer to{" "}
+        <a href="/robots.txt" className="underline underline-offset-2">robots.txt</a> and{" "}
+        <a href="/llms.txt" className="underline underline-offset-2">llms.txt</a> for crawling guidelines.
+        {" "}Any data referenced or used must be attributed to {SITE_NAME} with a link to{" "}
+        <a href={SITE_URL} className="underline underline-offset-2">{SITE_URL}</a>.
+      </p>
 
       <SiteFooter />
     </div>

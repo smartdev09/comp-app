@@ -1,9 +1,10 @@
 import { SITE_NAME } from "@/lib/brand";
+import { toPKR } from "@/lib/exchange-rates";
 
 export type FaqItem = { question: string; answer: string };
 
-type LevelBreakdown = { level: string; count: number; min: number; max: number };
-type NamedBreakdown = { name: string; count: number; min: number; max: number };
+type LevelBreakdown = { level: string; count: number; min: number; max: number; median: number };
+type NamedBreakdown = { name: string; count: number; min: number; max: number; median: number };
 
 const MIN_THRESHOLD = 3;
 const HIGH_THRESHOLD = 5;
@@ -183,41 +184,50 @@ export function buildFaqJsonLd(faqs: FaqItem[]) {
 // Aggregate helpers
 type SubRow = { salary_amount: number; level: string; currency?: string };
 
+function medianOf(sorted: number[]): number {
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 0
+    ? (sorted[mid - 1] + sorted[mid]) / 2
+    : sorted[mid];
+}
+
+/**
+ * All amounts are normalised to PKR before computing stats so that mixed-
+ * currency submissions (PKR / USD / EUR) produce correct aggregates.
+ * `hasConversion` is true when at least one submission was not in PKR.
+ */
 export function computeAggregates(submissions: SubRow[]) {
   if (submissions.length === 0) return null;
-  const amounts = submissions.map((s) => s.salary_amount);
-  const min = Math.min(...amounts);
-  const max = Math.max(...amounts);
-  const avg = amounts.reduce((a, b) => a + b, 0) / amounts.length;
+  const normalized = submissions.map((s) => toPKR(s.salary_amount, s.currency ?? "PKR"));
+  const sorted = [...normalized].sort((a, b) => a - b);
+  const min = sorted[0];
+  const max = sorted[sorted.length - 1];
+  const avg = normalized.reduce((a, b) => a + b, 0) / normalized.length;
+  const median = medianOf(sorted);
+  const hasConversion = submissions.some((s) => s.currency && s.currency !== "PKR");
 
-  // Pick the most frequently occurring currency; fall back to PKR
-  const currencyCount = new Map<string, number>();
-  for (const s of submissions) {
-    const c = s.currency ?? "PKR";
-    currencyCount.set(c, (currencyCount.get(c) ?? 0) + 1);
-  }
-  const currency = [...currencyCount.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "PKR";
-
-  return { count: submissions.length, min, max, avg, currency };
+  return { count: submissions.length, min, max, avg, median, currency: "PKR", hasConversion };
 }
 
 export function computeLevelBreakdown(submissions: SubRow[]): LevelBreakdown[] {
   const map = new Map<string, number[]>();
   for (const s of submissions) {
+    const norm = toPKR(s.salary_amount, s.currency ?? "PKR");
     const arr = map.get(s.level) ?? [];
-    arr.push(s.salary_amount);
+    arr.push(norm);
     map.set(s.level, arr);
   }
   const order = ["junior", "mid", "senior", "staff", "principal"];
   return order
     .filter((l) => map.has(l))
     .map((l) => {
-      const amounts = map.get(l)!;
+      const sorted = [...map.get(l)!].sort((a, b) => a - b);
       return {
         level: l,
-        count: amounts.length,
-        min: Math.min(...amounts),
-        max: Math.max(...amounts),
+        count: sorted.length,
+        min: sorted[0],
+        max: sorted[sorted.length - 1],
+        median: medianOf(sorted),
       };
     });
 }
@@ -227,16 +237,21 @@ export function computeNamedBreakdown(
 ): NamedBreakdown[] {
   const map = new Map<string, number[]>();
   for (const s of submissions) {
+    const norm = toPKR(s.salary_amount, s.currency ?? "PKR");
     const arr = map.get(s.name) ?? [];
-    arr.push(s.salary_amount);
+    arr.push(norm);
     map.set(s.name, arr);
   }
   return [...map.entries()]
-    .map(([name, amounts]) => ({
-      name,
-      count: amounts.length,
-      min: Math.min(...amounts),
-      max: Math.max(...amounts),
-    }))
+    .map(([name, amounts]) => {
+      const sorted = [...amounts].sort((a, b) => a - b);
+      return {
+        name,
+        count: sorted.length,
+        min: sorted[0],
+        max: sorted[sorted.length - 1],
+        median: medianOf(sorted),
+      };
+    })
     .sort((a, b) => b.count - a.count);
 }
