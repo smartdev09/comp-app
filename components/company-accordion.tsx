@@ -124,11 +124,11 @@ function CompanyRow({
   const placeholderRows = Math.min(lockedCount, 3);
 
   return (
-    <div className="border-b border-neutral-100 bg-neutral-50 last:border-0">
+    <div className="border-b border-neutral-100 bg-[#fcfcfa]/30 last:border-0">
       {/* ── Collapsed row ── */}
       <button
         onClick={onToggle}
-        className="w-full flex items-center gap-3 px-5 py-4 hover:bg-neutral-50/70 transition-colors text-left group"
+        className="w-full flex items-center gap-3 px-5 py-4 hover:bg-[#f5f4ed]/70 transition-colors text-left group"
       >
         {/* Chevron — leftmost */}
         <ChevronRight
@@ -283,14 +283,14 @@ export function CompanyAccordionList({ companies, hasAccess }: Props) {
 
   if (companies.length === 0) {
     return (
-      <div className="border border-neutral-200 rounded-xl px-6 py-12 text-center bg-white">
+      <div className="border border-neutral-200 rounded-xl px-6 py-12 text-center bg-[#fcfcfa]/30">
         <p className="text-sm text-neutral-400">no verified salaries yet.</p>
       </div>
     );
   }
 
   return (
-    <div className="border border-neutral-200 rounded-xl overflow-hidden bg-neutral-50">
+    <div className="border border-neutral-200 rounded-xl overflow-hidden bg-[#fcfcfa]/30">
       {companies.map((company) => (
         <CompanyRow
           key={company.id}

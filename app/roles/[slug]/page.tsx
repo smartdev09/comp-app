@@ -212,9 +212,9 @@ export default async function RolePage({
 
       {/* Top companies for this role */}
       {topCompanies.length > 0 && (
-        <section className="mx-auto w-full max-w-5xl px-6 pt-12 pb-4">
+        <section className="mx-auto w-full max-w-5xl px-6 pt-12 pb-4 ">
           <h2 className="text-base font-semibold text-neutral-900 mb-1">
-            top companies hiring {role.canonical_name}s
+            Top companies hiring {role.canonical_name}s
           </h2>
           <p className="text-sm text-neutral-400 mb-5">companies with the most verified salaries for this role</p>
           <div className="space-y-3">
@@ -251,7 +251,7 @@ export default async function RolePage({
                 <Link
                   key={c.slug}
                   href={`/companies/${c.slug}`}
-                  className="group flex items-center justify-between px-5 py-4 rounded-xl border border-neutral-200 bg-white hover:border-neutral-300 hover:bg-neutral-50 transition-all"
+                  className="group flex items-center justify-between px-5 py-4 rounded-xl border border-neutral-200 bg-[#fcfcfa]/30 hover:border-neutral-300 hover:bg-neutral-50 transition-all"
                 >
                   {inner}
                 </Link>
@@ -268,14 +268,14 @@ export default async function RolePage({
       {/* Other roles to explore */}
       {(allRoles ?? []).length > 0 && (
         <section className="mx-auto w-full max-w-5xl px-6 pt-10 pb-16">
-          <h2 className="text-base font-semibold text-neutral-900 mb-1">other roles to explore</h2>
+          <h2 className="text-base font-semibold text-neutral-900 mb-1">Other roles to explore</h2>
           <p className="text-sm text-neutral-400 mb-5">browse salary data across different roles in pakistan</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {(allRoles ?? []).map((r) => (
               <Link
                 key={r.id}
                 href={`/roles/${r.slug}`}
-                className="group flex items-center justify-between px-4 py-3.5 rounded-xl border border-neutral-200 bg-white hover:border-neutral-300 hover:bg-neutral-50 transition-all"
+                className="group flex items-center justify-between px-4 py-3.5 rounded-xl border border-neutral-200 bg-[#fcfcfa]/30 hover:border-neutral-300 hover:bg-neutral-50 transition-all"
               >
                 <span className="text-sm font-medium text-neutral-800 group-hover:text-neutral-900 truncate pr-2">
                   {r.canonical_name}

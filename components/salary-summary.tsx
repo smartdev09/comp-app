@@ -21,7 +21,7 @@ export function SalarySummary({ agg }: SalarySummaryProps) {
 
   return (
     <div>
-      <div className="rounded-xl border border-neutral-200 bg-neutral-50 px-6 py-5 flex flex-col gap-4">
+      <div className="rounded-xl border border-neutral-200 bg-[#fcfcfa]/30 px-6 py-5 flex flex-col gap-4">
         <div>
           <p className="text-xs font-semibold text-neutral-600 uppercase tracking-wide mb-1">
             Median Salary

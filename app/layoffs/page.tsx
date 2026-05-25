@@ -148,9 +148,9 @@ export default function LayoffsPage() {
       <section className="mx-auto w-full max-w-5xl px-6 pb-16 flex-1">
         <div className="rounded-xl border border-neutral-200 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm border-collapse">
+            <table className="bg-[#fcfcfa]/30 w-full text-sm border-collapse">
               <thead>
-                <tr className="bg-neutral-50 border-b border-neutral-200">
+                <tr className=" border-b border-neutral-200">
                   <th className="px-4 py-3 text-left text-xs font-semibold text-neutral-500 tracking-wide w-8">
                     #
                   </th>
@@ -178,7 +178,7 @@ export default function LayoffsPage() {
                 {LAYOFFS.map((row, i) => (
                   <tr
                     key={i}
-                    className="border-b border-neutral-100 last:border-0 hover:bg-neutral-50 transition-colors"
+                    className="border-b border-neutral-100 last:border-0 hover:bg-[#fcfcfa]/70 transition-colors"
                   >
                     <td className="px-4 py-3 text-xs text-neutral-300 tabular-nums">{i + 1}</td>
                     <td className="px-4 py-3 font-semibold text-neutral-900 whitespace-nowrap">
@@ -253,7 +253,7 @@ export default function LayoffsPage() {
             {FAQS.map((faq) => (
               <div
                 key={faq.q}
-                className="rounded-xl border border-neutral-200 px-5 py-4"
+                className="rounded-xl border border-neutral-200 px-5 py-4 bg-[#fcfcfa]/30"
               >
                 <p className="text-sm font-semibold text-neutral-900">{faq.q}</p>
                 <p className="text-sm text-neutral-500 mt-1.5 leading-relaxed">{faq.a}</p>

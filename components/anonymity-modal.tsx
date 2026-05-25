@@ -27,7 +27,7 @@ export function AnonymityModal() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="mt-6 group flex items-center gap-3 px-4 py-3 rounded-xl border border-neutral-200 bg-neutral-50 hover:border-neutral-300 hover:bg-neutral-50 transition-all max-w-sm"
+        className="mt-6 group flex items-center gap-3 px-4 py-3 rounded-xl border border-neutral-200 bg-[#fcfcfa]/30 hover:bg-[#f5f4ed]/70 transition-all max-w-sm"
       >
         <div className="w-9 h-9 rounded-lg bg-[#E4FF70] flex items-center justify-center flex-shrink-0">
           <Shield className="w-4 h-4 text-neutral-800" />

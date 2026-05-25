@@ -107,7 +107,7 @@ export default async function CompaniesPage() {
               <Link
                 key={c.id}
                 href={`/companies/${c.slug}`}
-                className="group flex items-center gap-4 px-5 py-4 rounded-xl border border-neutral-200 bg-white hover:border-neutral-300 hover:bg-neutral-50 transition-all"
+                className="group flex items-center gap-4 px-5 py-4 rounded-xl border border-neutral-200 bg-[#fcfcfa]/30 hover:border-neutral-300 hover:bg-[#f5f4ed]/70 transition-all"
               >
                 <div className="w-10 h-10 rounded-lg bg-neutral-100 flex items-center justify-center text-xs font-semibold text-neutral-500 flex-shrink-0 overflow-hidden">
                   {logoUrl ? (
