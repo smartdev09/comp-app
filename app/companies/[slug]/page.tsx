@@ -205,7 +205,7 @@ export default async function CompanyPage({
       )}
 
       {/* Salary table */}
-      <section className="mx-auto w-full max-w-5xl px-6 pb-10 flex-1">
+      <section className="mx-auto w-full max-w-5xl px-6 pb-10 flex-1 ">
         {submissions.length === 0 ? (
           <div className="border border-neutral-200 rounded-xl px-6 py-12 text-center">
             <p className="text-sm text-neutral-400">no approved submissions yet for {company.canonical_name}.</p>
@@ -300,7 +300,7 @@ export default async function CompanyPage({
 
       {/* Top roles at this company */}
       {topRoles.length > 0 && (
-        <section className="mx-auto w-full max-w-5xl px-6 pt-12 pb-4">
+        <section className="mx-auto w-full max-w-5xl px-6 pt-12 pb-4 ">
           <h2 className="text-base font-semibold text-neutral-900 mb-1">
             Top Roles at {company.canonical_name}
           </h2>
@@ -327,7 +327,7 @@ export default async function CompanyPage({
                 <Link
                   key={role.slug}
                   href={`/roles/${role.slug}`}
-                  className="group flex items-center justify-between px-5 py-4 rounded-xl border border-neutral-200 bg-neutral-50 hover:border-neutral-300 hover:bg-neutral-50 transition-all"
+                  className="group flex items-center justify-between px-5 py-4 bg-[#fcfcfa]/30 rounded-xl border border-neutral-200 bg-neutral-50 hover:border-neutral-300 hover:bg-neutral-50 transition-all"
                 >
                   {inner}
                 </Link>
@@ -355,7 +355,7 @@ export default async function CompanyPage({
                 <Link
                   key={c.id}
                   href={`/companies/${c.slug}`}
-                  className="group flex items-center gap-3 px-4 py-3.5 rounded-xl border border-neutral-200 bg-white hover:border-neutral-300 hover:bg-neutral-50 transition-all"
+                  className="group flex items-center gap-3 px-4 py-3.5 rounded-xl border border-neutral-200 bg-[#fcfcfa]/30 hover:border-neutral-300 hover:bg-neutral-50 transition-all"
                 >
                   <div className="w-8 h-8 rounded-md bg-neutral-100 flex items-center justify-center text-[10px] font-semibold text-neutral-500 flex-shrink-0 overflow-hidden">
                     {cLogoUrl ? (

@@ -82,7 +82,7 @@ export default async function RolesPage() {
               <Link
                 key={r.id}
                 href={`/roles/${r.slug}`}
-                className="group flex items-center gap-4 px-5 py-4 rounded-xl border border-neutral-200 bg-white hover:border-neutral-300 hover:bg-neutral-50 transition-all"
+                className="group flex items-center gap-4 px-5 py-4 rounded-xl border border-neutral-200 bg-[#fcfcfa]/30 hover:border-neutral-300 hover:bg-neutral-50 transition-all"
               >
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-neutral-900 group-hover:text-neutral-700 truncate">

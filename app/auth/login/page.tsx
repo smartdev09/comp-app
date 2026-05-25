@@ -39,20 +39,20 @@ export default async function Page({
               <span className="text-neutral-900 text-xs font-bold">s</span>
             </div> */}
             <h1 className="text-xl font-semibold text-neutral-900 tracking-tight">
-              welcome to {SITE_NAME}
+              Welcome to {SITE_NAME}
             </h1>
             <p className="text-sm text-neutral-400 mt-1.5">
-              sign in to view or submit salaries
+              Sign in to view or submit salaries
             </p>
           </div>
 
           {/* Auth card */}
-          <div className="border border-neutral-200 rounded-xl p-5 bg-white shadow-sm mb-4">
+          <div className=" rounded-xl">
             <GoogleAuthButton next={next} />
           </div>
 
           {/* Trust */}
-          <div className="space-y-2.5 border border-neutral-100 rounded-xl p-4 bg-neutral-50">
+          <div className="space-y-2.5 border border-neutral-100 rounded-xl p-4">
             {[
               { icon: ShieldCheck, text: "salary slips reviewed privately, never shared publicly" },
               { icon: CheckCircle2, text: "every submission verified by our team before publishing" },
@@ -65,12 +65,12 @@ export default async function Page({
             ))}
           </div>
 
-          <p className="text-center text-[11px] text-neutral-400 mt-5 leading-relaxed">
+          {/* <p className="text-center text-[11px] text-neutral-400 mt-5 leading-relaxed">
             by signing in you agree to our{" "}
             <Link href="#" className="underline underline-offset-2 hover:text-neutral-700">terms</Link>
             {" "}and{" "}
             <Link href="#" className="underline underline-offset-2 hover:text-neutral-700">privacy policy</Link>.
-          </p>
+          </p> */}
         </div>
       </div>
 

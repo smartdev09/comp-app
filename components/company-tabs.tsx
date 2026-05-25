@@ -52,7 +52,7 @@ export function CompanyTabs({
       </div>
 
       {/* Salaries tab */}
-      <div className={tab === "salaries" ? "block" : "hidden"}>
+      <div className={tab === "salaries" ? "block" : "hidden" + " bg-[#fcfcfa]/30"}>
         {salariesSlot}
       </div>
 
