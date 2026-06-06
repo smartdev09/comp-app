@@ -9,6 +9,14 @@ export type Layoff = {
 
 export const LAYOFFS: Layoff[] = [
   {
+    company: "Netsol",
+    date: "June, 2026",
+    percent: "100 people",
+    industry: "services",
+    source: "anonymous and verified",
+    notes: "Thay laid off their engineering team.",
+  },
+  {
     company: "Nectar social",
     date: "April, 2026",
     percent: "-",
