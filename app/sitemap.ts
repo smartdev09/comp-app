@@ -35,12 +35,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
+  const { BLOG_POSTS } = await import("@/lib/blog-data");
+
+  const blogRoutes: MetadataRoute.Sitemap = BLOG_POSTS.map((p) => ({
+    url: `${SITE_URL}/blog/${p.slug}`,
+    lastModified: p.publishedAt,
+    changeFrequency: "monthly" as const,
+    priority: 0.7,
+  }));
+
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: SITE_URL, changeFrequency: "daily", priority: 1 },
     { url: `${SITE_URL}/layoffs`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/submit`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/companies`, changeFrequency: "daily", priority: 0.9 },
     { url: `${SITE_URL}/roles`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${SITE_URL}/blog`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${SITE_URL}/compare`, changeFrequency: "monthly", priority: 0.7 },
   ];
 
   const companyRoutes: MetadataRoute.Sitemap = (companies ?? []).map((c) => ({
@@ -64,5 +75,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  return [...staticRoutes, ...roleRoutes, ...companyRoutes, ...industryRoutes];
+  return [...staticRoutes, ...blogRoutes, ...roleRoutes, ...companyRoutes, ...industryRoutes];
 }
