@@ -71,4 +71,41 @@
   .bg-salary-glow {
     background: radial-gradient(ellipse 100% 70% at 50% 100%, rgba(228,255,112,1) 0%, rgba(228,255,112,0.4) 45%, rgba(255,255,255,0.15) 70%, transparent 100%);
   }
+
+  .prose-blog p {
+    @apply text-neutral-700 leading-relaxed text-[15px];
+  }
+  .prose-blog ul {
+    @apply list-disc pl-5 space-y-1.5 text-neutral-700 text-[15px] leading-relaxed;
+  }
+  .prose-blog li {
+    @apply leading-relaxed;
+  }
+  .prose-blog strong {
+    @apply font-semibold text-neutral-900;
+  }
+  .prose-blog em {
+    @apply italic;
+  }
+  .prose-blog code {
+    @apply text-xs font-mono bg-neutral-100 text-neutral-700 px-1.5 py-0.5 rounded;
+  }
+  .prose-blog table {
+    @apply w-full text-sm border-collapse rounded-xl overflow-hidden;
+  }
+  .prose-blog thead tr {
+    @apply border-b border-neutral-200 bg-[#fcfcfa];
+  }
+  .prose-blog th {
+    @apply px-4 py-3 text-left text-xs font-semibold text-neutral-500 tracking-wide;
+  }
+  .prose-blog tbody tr {
+    @apply border-b border-neutral-100 last:border-0;
+  }
+  .prose-blog td {
+    @apply px-4 py-3 text-neutral-600 align-top;
+  }
+  .prose-blog table {
+    @apply border border-neutral-200 rounded-xl;
+  }
 }
