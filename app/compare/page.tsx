@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Check, X, Minus } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { SITE_NAME, SITE_URL } from "@/lib/brand";
+import { SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/brand";
 import { jsonLd } from "@/lib/seo";
 
 const PAGE_URL = `${SITE_URL}/compare`;
@@ -22,8 +22,8 @@ export const metadata: Metadata = {
     "max-snippet": 160,
     "max-image-preview": "large",
   },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: PAGE_URL, type: "website" },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  openGraph: { images: [DEFAULT_OG_IMAGE], title: TITLE, description: DESCRIPTION, url: PAGE_URL, type: "website" },
+  twitter: { images: [DEFAULT_OG_IMAGE.url], card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
 const breadcrumbJsonLd = {

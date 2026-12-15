@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { createStaticClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { SITE_NAME, SITE_URL } from "@/lib/brand";
+import { SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/brand";
 import { fmt } from "@/lib/seo";
 import { ANON_THRESHOLD } from "@/lib/salary-helpers";
 
@@ -16,6 +16,7 @@ export const metadata: Metadata = {
   description: `Browse verified salary data from ${SITE_NAME} across top companies in Pakistan. See salary ranges, submission counts, and role breakdowns.`,
   alternates: { canonical: `${SITE_URL}/companies` },
   openGraph: {
+    images: [DEFAULT_OG_IMAGE],
     title: "Company Salaries in Pakistan",
     description: `Verified salary data across top Pakistani companies on ${SITE_NAME}.`,
     url: `${SITE_URL}/companies`,
