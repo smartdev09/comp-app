@@ -8,13 +8,15 @@ import { checkUserAccess } from "@/lib/gate";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { FaqAccordion } from "@/components/faq-accordion";
-import { SITE_NAME, SITE_URL } from "@/lib/brand";
+import { SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/brand";
 import {
   computeAggregates,
   computeLevelBreakdown,
   computeNamedBreakdown,
   generateIndustryFaqs,
   buildFaqJsonLd,
+  buildBreadcrumbJsonLd,
+  buildDatasetJsonLd,
   fmt,
   jsonLd,
 } from "@/lib/seo";
@@ -82,7 +84,7 @@ export async function generateMetadata({
     title,
     description,
     alternates: { canonical: `${SITE_URL}/industries/${slug}` },
-    openGraph: { title, description, url: `${SITE_URL}/industries/${slug}` },
+    openGraph: { images: [DEFAULT_OG_IMAGE], title, description, url: `${SITE_URL}/industries/${slug}` },
   };
 }
 
@@ -172,9 +174,38 @@ export default async function IndustryPage({
   const lockedCount = hasAccess ? 0 : Math.max(0, submissions.length - 1);
   const year = new Date().getFullYear();
   const faqJsonLd = faqs.length ? buildFaqJsonLd(faqs) : null;
+  const seoName = industry.name.trim();
+  const pageUrl = `${SITE_URL}/industries/${industry.slug}`;
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", url: SITE_URL },
+    { name: `${seoName} salaries`, url: pageUrl },
+  ]);
+  const datasetJsonLd = agg
+    ? buildDatasetJsonLd({
+        name: `${seoName} salaries in Pakistan ${year}`,
+        description: `${agg.count} verified ${agg.count === 1 ? "salary" : "salaries"} at ${seoName} companies in Pakistan, ranging from ${fmt(agg.min, agg.currency)} to ${fmt(agg.max, agg.currency)}, broken down by company, role and level.`,
+        url: pageUrl,
+        keywords: [
+          `${seoName} salaries pakistan`,
+          `${seoName} jobs pakistan`,
+          "pakistan tech salaries",
+        ],
+        gated: submissions.length > 1,
+      })
+    : null;
 
   return (
     <div className="min-h-screen bg-[#f5f4ed] text-neutral-900 flex flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd) }}
+      />
+      {datasetJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLd(datasetJsonLd) }}
+        />
+      )}
       {faqJsonLd && (
         <script
           type="application/ld+json"
@@ -320,7 +351,7 @@ export default async function IndustryPage({
                 })}
 
                 {lockedCount > 0 && (
-                  <div className="relative">
+                  <div className="gated-rows relative" data-nosnippet>
                     {[...Array(Math.min(lockedCount, 5))].map((_, i) => (
                       <div key={i} className="grid grid-cols-12 gap-4 px-5 py-5 items-center border-t border-neutral-100 select-none pointer-events-none opacity-40">
                         <div className="col-span-4 flex gap-3 items-center">

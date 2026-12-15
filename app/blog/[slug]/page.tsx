@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { SITE_NAME, SITE_URL } from "@/lib/brand";
+import { SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/brand";
 import { getBlogPost } from "@/lib/blog-data";
 import { TaxArticle } from "./tax-article";
 import { jsonLd } from "@/lib/seo";
@@ -30,6 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       "max-image-preview": "large",
     },
     openGraph: {
+      images: [DEFAULT_OG_IMAGE],
       title: post.title,
       description: post.description,
       url: pageUrl,
@@ -37,6 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       publishedTime: post.publishedAt,
     },
     twitter: {
+      images: [DEFAULT_OG_IMAGE.url],
       card: "summary_large_image",
       title: post.title,
       description: post.description,
