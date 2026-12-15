@@ -11,7 +11,7 @@ export const LAYOFFS: Layoff[] = [
   {
     company: "Jeeny",
     date: "Sep, 2026",
-    percent: null,
+    percent: 35-40 people,
     industry: "logistics",
     source: "https://www.linkedin.com/posts/abidjamil_jeeny-layoffs-career-share-7501621428119814144-0iLt/",
     notes: "ride-hailing app; layoffs reported on linkedin. number of people affected not disclosed.",
