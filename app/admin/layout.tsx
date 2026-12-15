@@ -24,6 +24,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <Link href="/admin/companies" className="text-sm text-neutral-500 hover:text-neutral-900 transition-colors">companies</Link>
               <Link href="/admin/roles" className="text-sm text-neutral-500 hover:text-neutral-900 transition-colors">roles</Link>
               <Link href="/admin/industries" className="text-sm text-neutral-500 hover:text-neutral-900 transition-colors">industries</Link>
+              <Link href="/admin/layoffs" className="text-sm text-neutral-500 hover:text-neutral-900 transition-colors">layoffs</Link>
             </nav>
           </div>
           <Suspense fallback={<div className="w-32 h-3 rounded bg-neutral-100 animate-pulse" />}>

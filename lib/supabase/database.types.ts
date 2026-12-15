@@ -120,6 +120,87 @@ export type Database = {
         }
         Relationships: []
       }
+      layoff_notifications: {
+        Row: {
+          layoff_key: string
+          recipient_count: number
+          sent_at: string
+        }
+        Insert: {
+          layoff_key: string
+          recipient_count?: number
+          sent_at?: string
+        }
+        Update: {
+          layoff_key?: string
+          recipient_count?: number
+          sent_at?: string
+        }
+        Relationships: []
+      }
+      layoff_reports: {
+        Row: {
+          company: string
+          created_at: string
+          details: string
+          happened_at: string | null
+          id: string
+          reviewed_at: string | null
+          source_file_key: string | null
+          source_url: string | null
+        }
+        Insert: {
+          company: string
+          created_at?: string
+          details: string
+          happened_at?: string | null
+          id?: string
+          reviewed_at?: string | null
+          source_file_key?: string | null
+          source_url?: string | null
+        }
+        Update: {
+          company?: string
+          created_at?: string
+          details?: string
+          happened_at?: string | null
+          id?: string
+          reviewed_at?: string | null
+          source_file_key?: string | null
+          source_url?: string | null
+        }
+        Relationships: []
+      }
+      layoff_subscribers: {
+        Row: {
+          confirmation_sent_at: string | null
+          confirmed_at: string | null
+          created_at: string
+          email: string
+          id: string
+          token: string
+          unsubscribed_at: string | null
+        }
+        Insert: {
+          confirmation_sent_at?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          token?: string
+          unsubscribed_at?: string | null
+        }
+        Update: {
+          confirmation_sent_at?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          token?: string
+          unsubscribed_at?: string | null
+        }
+        Relationships: []
+      }
       email_subscriptions: {
         Row: {
           email: string

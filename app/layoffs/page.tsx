@@ -1,10 +1,18 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
-import { ExternalLink } from "lucide-react";
+import { unstable_cache } from "next/cache";
+import { Banknote, ExternalLink } from "lucide-react";
+import { ActionCardContent, actionCardAccentClass, actionPanelClass } from "@/components/action-card";
+import { createStaticClient } from "@/lib/supabase/server";
+import { buildCompanySlugIndex, normalizeCompanyName } from "@/lib/layoff-alerts";
+import { LayoffReportForm } from "@/components/layoff-report-form";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SITE_NAME, SITE_URL } from "@/lib/brand";
 import { LAYOFFS } from "@/lib/layoffs-data";
+import { LayoffAlertsForm } from "@/components/layoff-alerts-form";
+import { jsonLd } from "@/lib/seo";
 
 const PAGE_URL = `${SITE_URL}/layoffs`;
 const TITLE = "Pakistan Tech & Startup Layoffs Tracker";
@@ -111,20 +119,75 @@ const faqJsonLd = {
   })),
 };
 
-export default function LayoffsPage() {
+// Homepage salary list: shows real salaries to everyone, with the unlock prompt
+// on locked rows. (/salaries redirects anyone without access back to "/".)
+function SalariesCard() {
+  return (
+    <Link href="/#salaries" className={actionCardAccentClass}>
+      <ActionCardContent
+        accent
+        icon={Banknote}
+        title="See what companies are paying"
+        subtitle="Real, verified salaries at Pakistani tech companies."
+      />
+    </Link>
+  );
+}
+
+function isHttpUrl(value: string) {
+  return /^https?:\/\//i.test(value);
+}
+
+// Companies with approved salary data, keyed by normalized name, so layoff
+// rows can link into /companies/[slug]. Cached; no cookies, page stays static.
+const getCompanySlugIndex = unstable_cache(
+  async (): Promise<Record<string, string>> => {
+    try {
+      const supabase = createStaticClient();
+      const { data: allCompanies } = await supabase
+        .from("companies")
+        .select("id, slug, canonical_name, aliases");
+
+      // Only companies that appear in the layoff list.
+      const layoffNames = new Set(LAYOFFS.map((l) => normalizeCompanyName(l.company)));
+      const companies = (allCompanies ?? []).filter((c) =>
+        [c.canonical_name, ...(c.aliases ?? [])].some((n) => layoffNames.has(normalizeCompanyName(n))),
+      );
+      if (!companies.length) return {};
+
+      const { data: submissions } = await supabase
+        .from("salary_submissions")
+        .select("company_id")
+        .eq("status", "approved")
+        .in("company_id", companies.map((c) => c.id));
+      const withSalaries = new Set(
+        (submissions ?? []).map((s) => s.company_id).filter((id): id is string => !!id),
+      );
+      return buildCompanySlugIndex(companies, withSalaries);
+    } catch {
+      // Missing env or Supabase down: render without links rather than fail.
+      return {};
+    }
+  },
+  ["layoffs-company-slugs"],
+  { revalidate: 3600, tags: ["submissions"] },
+);
+
+export default async function LayoffsPage() {
+  const slugIndex = await getCompanySlugIndex();
   return (
     <div className="min-h-screen bg-[#f5f4ed] text-neutral-900 flex flex-col">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(datasetJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(datasetJsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(faqJsonLd) }}
       />
 
       <SiteHeader />
@@ -142,6 +205,11 @@ export default function LayoffsPage() {
           <p className="text-neutral-400 mt-2">
             {LAYOFFS.length} events tracked — community sourced
           </p>
+
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-3">
+            <LayoffReportForm />
+            <SalariesCard />
+          </div>
         </div>
       </section>
 
@@ -181,8 +249,16 @@ export default function LayoffsPage() {
                     className="border-b border-neutral-100 last:border-0 hover:bg-[#fcfcfa]/70 transition-colors"
                   >
                     <td className="px-4 py-3 text-xs text-neutral-300 tabular-nums">{i + 1}</td>
-                    <td className="px-4 py-3 font-semibold text-neutral-900 whitespace-nowrap">
-                      {row.company}
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      <span className="font-semibold text-neutral-900">{row.company}</span>
+                      {slugIndex[normalizeCompanyName(row.company)] && (
+                        <Link
+                          href={`/companies/${slugIndex[normalizeCompanyName(row.company)]}`}
+                          className="block text-xs text-neutral-500 underline underline-offset-2 hover:text-neutral-900 transition-colors mt-0.5"
+                        >
+                          salaries at {row.company} →
+                        </Link>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-neutral-500 whitespace-nowrap tabular-nums">
                       {row.date ?? <span className="text-neutral-300">—</span>}
@@ -210,7 +286,9 @@ export default function LayoffsPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      {row.source ? (
+                      {row.source && !isHttpUrl(row.source) ? (
+                        <span className="text-xs text-neutral-500">{row.source}</span>
+                      ) : row.source ? (
                         <Link
                           href={row.source}
                           target="_blank"
@@ -234,15 +312,11 @@ export default function LayoffsPage() {
           </div>
         </div>
 
-        <p className="mt-4 text-xs text-neutral-400">
-          know of a layoff not listed here?{" "}
-          <Link
-            href="/submit"
-            className="underline underline-offset-2 hover:text-neutral-700 transition-colors"
-          >
-            submit anonymously
-          </Link>
-        </p>
+        <div className="mt-8">
+          <Suspense fallback={<div className={`${actionPanelClass} h-[86px]`} />}>
+            <LayoffAlertsForm />
+          </Suspense>
+        </div>
 
         {/* FAQ section */}
         <section className="mt-16">

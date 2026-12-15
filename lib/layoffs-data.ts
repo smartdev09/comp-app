@@ -9,6 +9,30 @@ export type Layoff = {
 
 export const LAYOFFS: Layoff[] = [
   {
+    company: "Jeeny",
+    date: "Sep, 2026",
+    percent: null,
+    industry: "logistics",
+    source: "https://www.linkedin.com/posts/abidjamil_jeeny-layoffs-career-share-7501621428119814144-0iLt/",
+    notes: "ride-hailing app; layoffs reported on linkedin. number of people affected not disclosed.",
+  },
+  {
+    company: "Motive",
+    date: "Aug, 2026",
+    percent: "~5% (251 people)",
+    industry: "safety",
+    source: "https://www.trueup.io/co/keeptruckin",
+    notes: "reported by layoff trackers; not confirmed by the company.",
+  },
+  {
+    company: "Emumba",
+    date: "2026",
+    percent: "50+ people",
+    industry: "services",
+    source: "https://www.reddit.com/r/developersPak/comments/1vb47ar/emumba_laid_off_50_and_now_they_are_recruiting/",
+    notes: "reported by employees; cuts across multiple teams. the company has since started hiring again.",
+  },
+  {
     company: "Netsol",
     date: "June, 2026",
     percent: "100 people",

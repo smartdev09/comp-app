@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AnonymityModal } from "@/components/anonymity-modal";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, Upload, CheckCircle2, Briefcase, TrendingUp, DollarSign, X, Loader2, ShieldCheck, AlertTriangle } from "lucide-react";
 import { SiteFooter } from "@/components/site-footer";
@@ -251,6 +252,7 @@ export default function SubmitPage() {
             <div className="mb-8 max-w-2xl">
               <h1 className="text-2xl font-semibold tracking-tight">submit your salary</h1>
               <p className="text-sm text-neutral-400 mt-1">~3 minutes · unlocks full access for 12 months</p>
+              <AnonymityModal />
             </div>
 
             <div className="flex items-end gap-1.5 mb-8 max-w-2xl">
