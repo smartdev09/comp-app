@@ -61,6 +61,7 @@ export async function updateSession(request: NextRequest) {
     pathname.startsWith("/roles") ||
     pathname.startsWith("/industries") ||
     pathname.startsWith("/layoffs") ||
+    pathname.startsWith("/api/layoffs") ||
     pathname.startsWith("/blog") ||
     pathname.startsWith("/compare");
 

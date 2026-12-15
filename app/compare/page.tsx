@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Script from "next/script";
 import { Check, X, Minus } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SITE_NAME, SITE_URL } from "@/lib/brand";
+import { jsonLd } from "@/lib/seo";
 
 const PAGE_URL = `${SITE_URL}/compare`;
 const TITLE = `${SITE_NAME} vs Glassdoor vs Levels.fyi — Pakistan Salary Data Compared`;
@@ -171,15 +171,13 @@ function Cell({ value }: { value: CellValue }) {
 export default function ComparePage() {
   return (
     <div className="min-h-screen bg-[#f5f4ed] text-neutral-900 flex flex-col">
-      <Script
-        id="breadcrumb-schema"
+      <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd) }}
       />
-      <Script
-        id="faq-schema"
+      <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(faqJsonLd) }}
       />
 
       <SiteHeader />

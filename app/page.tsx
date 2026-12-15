@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { AnonymityModal } from "@/components/anonymity-modal";
 import { CompanyAccordionList, type AccordionCompany } from "@/components/company-accordion";
 import { createClient } from "@/lib/supabase/server";
 import { checkUserAccess } from "@/lib/gate";
@@ -150,7 +149,7 @@ async function AccordionSection() {
         </div>
       )}
 
-      <section className="mx-auto w-full max-w-5xl px-6 pb-24 flex-1">
+      <section id="salaries" className="mx-auto w-full max-w-5xl px-6 pb-24 flex-1 scroll-mt-6">
         <div className="flex items-center justify-between mb-4">
           <p className="text-sm font-medium text-neutral-900">Recent Submissions</p>
         </div>
@@ -206,7 +205,7 @@ async function AnnouncementBanner() {
 
 function AccordionSkeleton() {
   return (
-    <section className="mx-auto w-full max-w-5xl px-6 pb-24 flex-1">
+    <section id="salaries" className="mx-auto w-full max-w-5xl px-6 pb-24 flex-1 scroll-mt-6">
       <div className="h-4 w-48 rounded bg-neutral-100 mb-4" />
       <div className="border border-neutral-200 rounded-xl overflow-hidden">
         {[...Array(6)].map((_, i) => (
@@ -250,7 +249,6 @@ export default async function Home() {
           <h1 className="text-5xl sm:text-6xl font-bold tracking-tight text-neutral-900 leading-[1.08] mb-2">
             Insights on companies and salaries. All verified!
           </h1>
-          <AnonymityModal />
         </div>
       </section>
 

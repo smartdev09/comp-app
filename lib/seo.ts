@@ -3,6 +3,15 @@ import { toPKR } from "@/lib/exchange-rates";
 
 export type FaqItem = { question: string; answer: string };
 
+/**
+ * Serialize JSON-LD for a server-rendered <script type="application/ld+json">.
+ * Escapes "<" so user-supplied text (company/role names) can't close the
+ * script tag and inject HTML. JSON parsers read < back as "<".
+ */
+export function jsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
 type LevelBreakdown = { level: string; count: number; min: number; max: number; median: number };
 type NamedBreakdown = { name: string; count: number; min: number; max: number; median: number };
 

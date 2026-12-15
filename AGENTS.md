@@ -70,20 +70,24 @@ const lockedRows  = hasAccess ? [] : submissions.slice(3);
 
 ## JSON-LD — required on every landing page
 
-Always use `next/script`, never bare `<script>` tags inside JSX.
+Render JSON-LD as a plain, server-rendered `<script type="application/ld+json">` and serialize it with `jsonLd()` from `lib/seo.ts`. **Never use `next/script` for JSON-LD**: it injects the tag on the client, so it is missing from the server HTML and crawlers that don't run JavaScript (Bing, AI crawlers, social previews) never see it. `jsonLd()` escapes `<` so user-supplied names can't break out of the tag.
 
 ```tsx
-<Script id="breadcrumb-schema" type="application/ld+json"
-  dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+import { jsonLd } from "@/lib/seo";
+
+<script type="application/ld+json"
+  dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd) }} />
 {datasetJsonLd && (
-  <Script id="dataset-schema" type="application/ld+json"
-    dangerouslySetInnerHTML={{ __html: JSON.stringify(datasetJsonLd) }} />
+  <script type="application/ld+json"
+    dangerouslySetInnerHTML={{ __html: jsonLd(datasetJsonLd) }} />
 )}
 {faqJsonLd && (
-  <Script id="faq-schema" type="application/ld+json"
-    dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+  <script type="application/ld+json"
+    dangerouslySetInnerHTML={{ __html: jsonLd(faqJsonLd) }} />
 )}
 ```
+
+`next/script` is still right for actual third-party JavaScript (e.g. `components/google-analytics.tsx`).
 
 The `Dataset` JSON-LD must include `cssSelector: ".gated-rows"` — this tells Google which DOM section is gated. The locked overlay div must carry `className="gated-rows"`. Skeleton placeholder rows inside it must have `data-nosnippet`.
 
@@ -119,7 +123,8 @@ FAQs are generated from real data via `lib/seo.ts` helpers (`generateCompanyFaqs
 | Mistake | Correct approach |
 |---|---|
 | Using `cookies()` inside `generateStaticParams` | Use `createAdminClient()` (service role, no cookies) |
-| Bare `<script>` for JSON-LD in JSX | `next/script` with `dangerouslySetInnerHTML` |
+| `next/script` for JSON-LD (missing from server HTML) | Plain `<script type="application/ld+json">` with `jsonLd()` |
+| `JSON.stringify()` straight into a JSON-LD tag | `jsonLd()` — escapes `<` so names can't inject HTML |
 | Passing functions as props to Client Components | Use a `variant` prop and handle logic inside the client component |
 | Creating `middleware.ts` | Edit `lib/supabase/proxy.ts` instead |
 | `export const revalidate` on pages that call `cookies()` | Remove it; use `unstable_cache` for data queries |

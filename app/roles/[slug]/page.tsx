@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import Script from "next/script";
 import { ArrowRight } from "lucide-react";
 import { createClient, createStaticClient } from "@/lib/supabase/server";
 import { checkUserAccess } from "@/lib/gate";
@@ -21,6 +20,7 @@ import {
   generateRoleFaqs,
   buildFaqJsonLd,
   fmt,
+  jsonLd,
 } from "@/lib/seo";
 
 
@@ -147,10 +147,9 @@ export default async function RolePage({
   return (
     <div className="min-h-screen bg-[#f5f4ed] text-neutral-900 flex flex-col">
       {faqJsonLd && (
-        <Script
-          id="faq-schema"
+        <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: jsonLd(faqJsonLd) }}
         />
       )}
 

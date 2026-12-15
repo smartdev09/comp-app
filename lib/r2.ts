@@ -44,6 +44,21 @@ export async function getSlipViewUrl(key: string) {
   );
 }
 
+// Evidence attached to an anonymous layoff report. Uploaded server-side (the
+// route has already checked type and size). Viewed by admins via getSlipViewUrl.
+export async function putLayoffEvidence(body: Uint8Array, ext: "pdf" | "jpg" | "png") {
+  const key = `layoff-reports/${crypto.randomUUID()}.${ext}`;
+  await getR2Client().send(
+    new PutObjectCommand({
+      Bucket: process.env.CLOUDFLARE_R2_BUCKET_NAME!,
+      Key: key,
+      Body: body,
+      ContentType: CONTENT_TYPES[ext],
+    }),
+  );
+  return key;
+}
+
 export async function getLogoUploadUrl(companyId: string) {
   const key = `logos/${companyId}.svg`;
   const url = await getSignedUrl(
