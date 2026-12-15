@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import Script from "next/script";
 import { ArrowRight, Lock } from "lucide-react";
 import { createClient, createStaticClient } from "@/lib/supabase/server";
 import { checkUserAccess } from "@/lib/gate";
@@ -17,6 +16,7 @@ import {
   generateIndustryFaqs,
   buildFaqJsonLd,
   fmt,
+  jsonLd,
 } from "@/lib/seo";
 
 const LEVEL_LABEL: Record<string, string> = {
@@ -176,10 +176,9 @@ export default async function IndustryPage({
   return (
     <div className="min-h-screen bg-[#f5f4ed] text-neutral-900 flex flex-col">
       {faqJsonLd && (
-        <Script
-          id="faq-schema"
+        <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: jsonLd(faqJsonLd) }}
         />
       )}
 
