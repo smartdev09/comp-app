@@ -14,7 +14,7 @@ export const LAYOFFS: Layoff[] = [
     percent: 35-40 people,
     industry: "logistics",
     source: "https://www.linkedin.com/posts/abidjamil_jeeny-layoffs-career-share-7501621428119814144-0iLt/",
-    notes: "ride-hailing app; layoffs reported on linkedin. number of people affected not disclosed.",
+    notes: "Layoffs were reported on Linkedin. Most were QA's, and rest Android and Backend developers.",
   },
   {
     company: "Motive",
