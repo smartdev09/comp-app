@@ -1,4 +1,4 @@
-import { SITE_NAME } from "@/lib/brand";
+import { SITE_NAME, SITE_URL } from "@/lib/brand";
 import { toPKR } from "@/lib/exchange-rates";
 
 export type FaqItem = { question: string; answer: string };
@@ -187,6 +187,52 @@ export function buildFaqJsonLd(faqs: FaqItem[]) {
       name: f.question,
       acceptedAnswer: { "@type": "Answer", text: f.answer },
     })),
+  };
+}
+
+/** Breadcrumb trail; give crumbs from the homepage down, each with an absolute URL. */
+export function buildBreadcrumbJsonLd(crumbs: { name: string; url: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((c, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: c.name,
+      item: c.url,
+    })),
+  };
+}
+
+/**
+ * Dataset markup for a salary landing page. When `gated` is true the rows in
+ * `.gated-rows` are marked as not free, so Google treats the lock as a paywall
+ * rather than cloaking.
+ */
+export function buildDatasetJsonLd(opts: {
+  name: string;
+  description: string;
+  url: string;
+  keywords: string[];
+  gated: boolean;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: opts.name,
+    description: opts.description,
+    url: opts.url,
+    keywords: opts.keywords,
+    creator: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+    spatialCoverage: { "@type": "Place", name: "Pakistan" },
+    isAccessibleForFree: !opts.gated,
+    ...(opts.gated && {
+      hasPart: {
+        "@type": "WebPageElement",
+        isAccessibleForFree: false,
+        cssSelector: ".gated-rows",
+      },
+    }),
   };
 }
 

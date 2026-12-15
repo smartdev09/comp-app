@@ -13,7 +13,7 @@ import { SalarySummary } from "@/components/salary-summary";
 import { CompanyTabs } from "@/components/company-tabs";
 import { getInitials, GENERIC_ROLE_LABEL, ANON_THRESHOLD } from "@/lib/salary-helpers";
 import { getAnonymityMaps } from "@/lib/anonymity";
-import { SITE_NAME, SITE_URL } from "@/lib/brand";
+import { SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/brand";
 import { COMPANY_BENEFITS } from "@/lib/benefits";
 import {
   computeAggregates,
@@ -21,6 +21,8 @@ import {
   computeNamedBreakdown,
   generateCompanyFaqs,
   buildFaqJsonLd,
+  buildBreadcrumbJsonLd,
+  buildDatasetJsonLd,
   fmt,
   jsonLd,
 } from "@/lib/seo";
@@ -68,7 +70,7 @@ export async function generateMetadata({
     title,
     description,
     alternates: { canonical: `${SITE_URL}/companies/${slug}` },
-    openGraph: { title, description, url: `${SITE_URL}/companies/${slug}` },
+    openGraph: { images: [DEFAULT_OG_IMAGE], title, description, url: `${SITE_URL}/companies/${slug}` },
   };
 }
 
@@ -192,6 +194,26 @@ export default async function CompanyPage({
 
   const year = new Date().getFullYear();
   const faqJsonLd = faqs.length ? buildFaqJsonLd(faqs) : null;
+  const seoName = company.canonical_name.trim();
+  const pageUrl = `${SITE_URL}/companies/${company.slug}`;
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", url: SITE_URL },
+    { name: "Companies", url: `${SITE_URL}/companies` },
+    { name: `${seoName} salaries`, url: pageUrl },
+  ]);
+  const datasetJsonLd = agg
+    ? buildDatasetJsonLd({
+        name: `${seoName} salaries in Pakistan ${year}`,
+        description: `${agg.count} verified ${agg.count === 1 ? "salary" : "salaries"} at ${seoName} in Pakistan, ranging from ${fmt(agg.min, agg.currency)} to ${fmt(agg.max, agg.currency)}, broken down by role, level and city.`,
+        url: pageUrl,
+        keywords: [
+          `${seoName} salary`,
+          `${seoName} salaries pakistan`,
+          "pakistan tech salaries",
+        ],
+        gated: submissions.length > 1,
+      })
+    : null;
   const benefits = COMPANY_BENEFITS[company.slug] ?? [];
   const hasBenefits = benefits.length > 0;
 
@@ -229,6 +251,16 @@ export default async function CompanyPage({
 
   return (
     <div className="min-h-screen bg-[#f5f4ed] text-neutral-900 flex flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd) }}
+      />
+      {datasetJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLd(datasetJsonLd) }}
+        />
+      )}
       {faqJsonLd && (
         <script
           type="application/ld+json"

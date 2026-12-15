@@ -12,13 +12,15 @@ import { SalaryTable } from "@/components/salary-table";
 import { SalarySummary } from "@/components/salary-summary";
 import { processRawRow } from "@/lib/salary-helpers";
 import { getAnonymityMaps } from "@/lib/anonymity";
-import { SITE_NAME, SITE_URL } from "@/lib/brand";
+import { SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/brand";
 import {
   computeAggregates,
   computeLevelBreakdown,
   computeNamedBreakdown,
   generateRoleFaqs,
   buildFaqJsonLd,
+  buildBreadcrumbJsonLd,
+  buildDatasetJsonLd,
   fmt,
   jsonLd,
 } from "@/lib/seo";
@@ -61,7 +63,7 @@ export async function generateMetadata({
     title,
     description,
     alternates: { canonical: `${SITE_URL}/roles/${slug}` },
-    openGraph: { title, description, url: `${SITE_URL}/roles/${slug}` },
+    openGraph: { images: [DEFAULT_OG_IMAGE], title, description, url: `${SITE_URL}/roles/${slug}` },
   };
 }
 
@@ -143,9 +145,39 @@ export default async function RolePage({
   );
   const year = new Date().getFullYear();
   const faqJsonLd = faqs.length ? buildFaqJsonLd(faqs) : null;
+  const seoName = role.canonical_name.trim();
+  const pageUrl = `${SITE_URL}/roles/${role.slug}`;
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", url: SITE_URL },
+    { name: "Roles", url: `${SITE_URL}/roles` },
+    { name: `${seoName} salary`, url: pageUrl },
+  ]);
+  const datasetJsonLd = agg
+    ? buildDatasetJsonLd({
+        name: `${seoName} salaries in Pakistan ${year}`,
+        description: `${agg.count} verified ${seoName} ${agg.count === 1 ? "salary" : "salaries"} in Pakistan, ranging from ${fmt(agg.min, agg.currency)} to ${fmt(agg.max, agg.currency)}, broken down by company, level and city.`,
+        url: pageUrl,
+        keywords: [
+          `${seoName} salary pakistan`,
+          `${seoName} salary`,
+          "pakistan tech salaries",
+        ],
+        gated: submissions.length > 1,
+      })
+    : null;
 
   return (
     <div className="min-h-screen bg-[#f5f4ed] text-neutral-900 flex flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd) }}
+      />
+      {datasetJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLd(datasetJsonLd) }}
+        />
+      )}
       {faqJsonLd && (
         <script
           type="application/ld+json"

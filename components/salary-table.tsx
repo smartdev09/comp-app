@@ -122,7 +122,7 @@ function DesktopTable({ rows, lockedCount, variant, showAlerts }: {
 
           {/* Locked skeleton + overlay */}
           {lockedCount > 0 && (
-            <div className="relative">
+            <div className="gated-rows relative" data-nosnippet>
               {[...Array(Math.min(lockedCount, 5))].map((_, i) => (
                 <div key={i} className="grid grid-cols-12 gap-4 px-5 py-5 items-center border-t border-neutral-100 select-none pointer-events-none opacity-40">
                   {isCompany ? <DesktopSkeletonCompany /> : <DesktopSkeletonStandard />}
@@ -366,7 +366,7 @@ function MobileTable({ rows, lockedCount, variant }: {
 
       {/* Locked placeholder rows */}
       {lockedCount > 0 && (
-        <div className="relative">
+        <div className="gated-rows relative" data-nosnippet>
           {[...Array(Math.min(lockedCount, 3))].map((_, i) => (
             <div key={i} className="flex items-center justify-between gap-3 px-4 py-3.5 border-t border-neutral-100 select-none pointer-events-none">
               <div className="flex items-center gap-3 flex-1 min-w-0">
