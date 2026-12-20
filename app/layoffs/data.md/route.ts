@@ -1,5 +1,5 @@
 import { SITE_NAME, SITE_URL } from "@/lib/brand";
-import { LAYOFFS } from "@/lib/layoffs-data";
+import { LAYOFFS, layoffSources } from "@/lib/layoffs-data";
 
 export const dynamic = "force-static";
 export const revalidate = 86400;
@@ -29,10 +29,11 @@ export function GET() {
     const date = l.date ?? "unknown";
     const pct = l.percent ?? "unknown";
     const notes = l.notes ? l.notes.replace(/\|/g, "/") : "—";
-    const source = l.source
-      ? l.source.startsWith("http")
-        ? `[link](${l.source})`
-        : l.source
+    const sources = layoffSources(l.source);
+    const source = sources.length
+      ? sources
+          .map((s) => (s.startsWith("http") ? `[${new URL(s).hostname.replace(/^www\./, "")}](${s})` : s))
+          .join(", ")
       : "—";
     lines.push(`| ${l.company} | ${date} | ${pct} | ${l.industry} | ${notes} | ${source} |`);
   }

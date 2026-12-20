@@ -3,11 +3,38 @@ export type Layoff = {
   date: string | null;
   percent: string | null;
   industry: string;
-  source: string | null;
+  /** One link, several links, or a short non-URL label such as "anonymous and verified". */
+  source: string | string[] | null;
   notes: string | null;
 };
 
+export function layoffSources(source: Layoff["source"]): string[] {
+  if (!source) return [];
+  return Array.isArray(source) ? source : [source];
+}
+
 export const LAYOFFS: Layoff[] = [
+  {
+    company: "Addo AI",
+    date: "Jul–Sep, 2026",
+    percent: "170 people",
+    industry: "services",
+    source: [
+      "https://www.reddit.com/r/developersPak/comments/1w8qb9j/kaan_se_pakar_k_nikalenge_svp_ceo_of_addo_ai/",
+      "https://www.reddit.com/r/developersPak/comments/1udn61k/im_kinda_freaking_out_right_now/",
+      "https://www.linkedin.com/posts/muhammad-ajmal-khan_laidoff-job-data-share-7483948545096704000-qmrl/",
+    ],
+    notes: "170 people, confirmed by two employees. cuts ran through mid-to-late 2026.",
+  },
+  {
+    company: "Altegon Software",
+    date: "Aug, 2026",
+    percent: "80% of delivery roles",
+    industry: "services",
+    source: "https://www.arabnews.pk/pakistan/ai-reshapes-pakistans-software-industry-as-entry-level-roles-decline-by-25-percent-2653728",
+    notes:
+      "Ceo Shah Nawaz told Arab News the company reduced 80% of jobs on the delivery side and replaced that work with ai. the quote is about delivery roles, not the whole company.",
+  },
   {
     company: "Jeeny",
     date: "Sep, 2026",
