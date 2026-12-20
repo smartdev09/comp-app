@@ -10,7 +10,7 @@ import { LayoffReportForm } from "@/components/layoff-report-form";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SITE_NAME, SITE_URL } from "@/lib/brand";
-import { LAYOFFS } from "@/lib/layoffs-data";
+import { LAYOFFS, layoffSources } from "@/lib/layoffs-data";
 import { LayoffAlertsForm } from "@/components/layoff-alerts-form";
 import { jsonLd } from "@/lib/seo";
 
@@ -286,20 +286,29 @@ export default async function LayoffsPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      {row.source && !isHttpUrl(row.source) ? (
-                        <span className="text-xs text-neutral-500">{row.source}</span>
-                      ) : row.source ? (
-                        <Link
-                          href={row.source}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-neutral-500 hover:text-neutral-900 transition-colors max-w-[160px]"
-                        >
-                          <ExternalLink className="w-3 h-3 flex-shrink-0" />
-                          <span className="truncate">{sourceHostname(row.source)}</span>
-                        </Link>
-                      ) : (
+                      {layoffSources(row.source).length === 0 ? (
                         <span className="text-neutral-300 text-xs">—</span>
+                      ) : (
+                        <span className="flex flex-col gap-1">
+                          {layoffSources(row.source).map((source) =>
+                            isHttpUrl(source) ? (
+                              <Link
+                                key={source}
+                                href={source}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-xs text-neutral-500 hover:text-neutral-900 transition-colors max-w-[160px]"
+                              >
+                                <ExternalLink className="w-3 h-3 flex-shrink-0" />
+                                <span className="truncate">{sourceHostname(source)}</span>
+                              </Link>
+                            ) : (
+                              <span key={source} className="text-xs text-neutral-500">
+                                {source}
+                              </span>
+                            ),
+                          )}
+                        </span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-xs text-neutral-500 max-w-[260px]">
